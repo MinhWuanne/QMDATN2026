@@ -311,111 +311,125 @@ async function createProduct(input) {
     }
 
     try {
-        return await prisma.$transaction(async (tx) => {
-            await assertCategoryAndBrand(
-                tx,
-                input.categoryId,
-                input.brandId ?? null
-            );
+        return await prisma.$transaction(
+            async (tx) => {
+                // 1. Kiểm tra danh mục và thương hiệu
+                await assertCategoryAndBrand(
+                    tx,
+                    input.categoryId,
+                    input.brandId ?? null
+                );
 
-            // 1. Tạo Product, ảnh Product, Variants và Inventory
-            const product = await tx.product.create({
-                data: {
-                    name: input.name,
-                    slug,
-                    description: input.description ?? null,
-                    categoryId: input.categoryId,
-                    brandId: input.brandId ?? null,
-                    price: input.price,
-                    status: input.status ?? "DRAFT",
-                    isFeatured: input.isFeatured ?? false,
+                // 2. Tạo Product, ảnh Product, Variants và Inventory
+                const product = await tx.product.create({
+                    data: {
+                        name: input.name,
+                        slug,
+                        description: input.description ?? null,
+                        categoryId: input.categoryId,
+                        brandId: input.brandId ?? null,
+                        price: input.price,
+                        status: input.status ?? "DRAFT",
+                        isFeatured: input.isFeatured ?? false,
 
-                    images: input.images?.length
-                        ? {
-                            create: input.images.map((image) => ({
-                                imageUrl: image.imageUrl,
-                                publicId: image.publicId ?? null,
-                                altText: image.altText ?? null,
-                                sortOrder: image.sortOrder,
-                                isPrimary: image.isPrimary,
-                            })),
-                        }
-                        : undefined,
+                        images: input.images?.length
+                            ? {
+                                create: input.images.map((image) => ({
+                                    imageUrl: image.imageUrl,
+                                    publicId: image.publicId ?? null,
+                                    altText: image.altText ?? null,
+                                    sortOrder: image.sortOrder,
+                                    isPrimary: image.isPrimary,
+                                })),
+                            }
+                            : undefined,
 
-                    variants: {
-                        create: input.variants.map((variant) => ({
-                            name: variant.name,
-                            sku: variant.sku,
-                            attributes: variant.attributes,
+                        variants: {
+                            create: input.variants.map((variant) => ({
+                                name: variant.name,
+                                sku: variant.sku,
+                                attributes: variant.attributes,
 
-                            inventory: {
-                                create: {
-                                    quantityOnHand: 0,
-                                    reservedQuantity: 0,
+                                inventory: {
+                                    create: {
+                                        quantityOnHand: 0,
+                                        reservedQuantity: 0,
+                                    },
                                 },
-                            },
-                        })),
+                            })),
+                        },
                     },
-                },
-                include: {
-                    variants: true,
-                },
-            });
+                    include: {
+                        variants: true,
+                    },
+                });
 
-            // 2. Tạo ảnh Variant sau khi đã có ID của Product và Variant
-            const variantImages = [];
+                // 3. Tạo ảnh Variant sau khi đã có ID
+                const variantImages = [];
 
-            product.variants.forEach((createdVariant, index) => {
-                const images = input.variants[index].images || [];
+                product.variants.forEach((createdVariant, index) => {
+                    const images = input.variants[index].images || [];
 
-                images.forEach((image) => {
-                    variantImages.push({
-                        productId: product.id,
-                        variantId: createdVariant.id,
-                        imageUrl: image.imageUrl,
-                        publicId: image.publicId ?? null,
-                        altText: image.altText ?? null,
-                        sortOrder: image.sortOrder,
-                        isPrimary: image.isPrimary,
+                    images.forEach((image) => {
+                        variantImages.push({
+                            productId: product.id,
+                            variantId: createdVariant.id,
+                            imageUrl: image.imageUrl,
+                            publicId: image.publicId ?? null,
+                            altText: image.altText ?? null,
+                            sortOrder: image.sortOrder,
+                            isPrimary: image.isPrimary,
+                        });
                     });
                 });
-            });
 
-            if (variantImages.length > 0) {
-                await tx.productImage.createMany({
-                    data: variantImages,
-                });
-            }
+                // 4. Lưu ảnh Variant
+                if (variantImages.length > 0) {
+                    await tx.productImage.createMany({
+                        data: variantImages,
+                    });
+                }
 
-            // 3. Trả về Product đầy đủ thông tin
-            return await tx.product.findUnique({
-                where: {
-                    id: product.id,
-                },
-                include: {
-                    category: true,
-                    brand: true,
-                    images: {
-                        orderBy: [
-                            { sortOrder: "asc" },
-                            { createdAt: "asc" },
-                        ],
+                // 5. Trả về Product đầy đủ thông tin
+                return await tx.product.findUnique({
+                    where: {
+                        id: product.id,
                     },
-                    variants: {
-                        include: {
-                            inventory: true,
-                            images: {
-                                orderBy: [
-                                    { sortOrder: "asc" },
-                                    { createdAt: "asc" },
-                                ],
+                    include: {
+                        category: true,
+                        brand: true,
+                        images: {
+                            orderBy: [
+                                { sortOrder: "asc" },
+                                { createdAt: "asc" },
+                            ],
+                        },
+                        variants: {
+                            include: {
+                                inventory: true,
+                                images: {
+                                    orderBy: [
+                                        { sortOrder: "asc" },
+                                        { createdAt: "asc" },
+                                    ],
+                                },
                             },
                         },
                     },
-                },
-            });
-        });
+                });
+            },
+            {
+                maxWait: 10000,
+                timeout: 20000,
+            }
+        );
     } catch (error) {
+        console.error("[CREATE PRODUCT ERROR]", {
+            message: error.message,
+            code: error.code,
+            meta: error.meta,
+        });
+
         handleProductError(error);
     }
 }

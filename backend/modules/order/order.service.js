@@ -958,6 +958,8 @@ async function createOrder(userId, input) {
             },
             {
                 isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+                maxWait: 10000,
+                timeout: 20000,
             }
         );
     } catch (error) {
@@ -995,6 +997,8 @@ async function createBuyNowOrder(userId, input) {
             },
             {
                 isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+                maxWait: 10000,
+                timeout: 20000,
             }
         );
     } catch (error) {

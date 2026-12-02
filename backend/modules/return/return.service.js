@@ -966,6 +966,8 @@ async function approveReturnRequest(returnRequestId, adminId, adminNote = null) 
             return getReturnOrThrow(tx, request.id);
         }, {
             isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+            maxWait: 10000,
+            timeout: 20000,
         });
     } catch (error) {
         handleReturnError(error);
