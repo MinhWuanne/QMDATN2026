@@ -251,6 +251,7 @@ export default function OrderManagementPage({
   // =========================
 
   const loadOrders = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
