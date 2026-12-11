@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./storefront.css";
 
 import heroImage from "../../../assets/hero.png";
@@ -407,6 +407,43 @@ export default function StorefrontPage({
       cancelled = true;
     };
   }, []);
+
+  const searchEffectMounted = useRef(false);
+
+  useEffect(() => {
+    if (!searchEffectMounted.current) {
+      searchEffectMounted.current = true;
+      return;
+    }
+
+    let cancelled = false;
+    const timeoutId = window.setTimeout(async () => {
+      setCatalogLoading(true);
+      setCatalogError("");
+      try {
+        const result = await getCustomerCatalogProducts({
+          page: 1,
+          limit: 50,
+          sortBy: "createdAt",
+          sortOrder: "desc",
+          search: search.trim() || undefined,
+        });
+        if (!cancelled) {
+          const items = Array.isArray(result?.data) ? result.data : [];
+          setProducts(items.map(mapCatalogProduct));
+        }
+      } catch (error) {
+        if (!cancelled) setCatalogError(error.message || "Không thể tìm sản phẩm.");
+      } finally {
+        if (!cancelled) setCatalogLoading(false);
+      }
+    }, 280);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
+  }, [search]);
 
   // =========================================
   // FILTER PRODUCTS
