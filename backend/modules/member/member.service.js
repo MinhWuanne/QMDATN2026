@@ -389,18 +389,18 @@ async function getMemberById(id) {
         }),
     ]);
 
+    const membership = await getMyMembership(id);
+
     return {
         ...member,
 
         purchaseStats: {
             purchaseCount: orderAggregate._count._all,
-
-            totalSpend:
-                orderAggregate._sum.totalAmount?.toFixed(2) ?? "0.00",
-
-            totalItemsPurchased:
-                itemAggregate._sum.quantity ?? 0,
+            totalSpend: orderAggregate._sum.totalAmount?.toFixed(2) ?? "0.00",
+            totalItemsPurchased: itemAggregate._sum.quantity ?? 0,
         },
+
+        membership,
     };
 }
 
