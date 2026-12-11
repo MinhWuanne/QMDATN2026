@@ -49,9 +49,9 @@ export default function AdminLogin({ onLogin }) {
     <main className="admin-auth-page">
       <section className="admin-login-card">
         <div className="admin-logo">
-          <span>Q</span>
+          <span>LA</span>
           <div>
-            <strong>Lan Anh Sport</strong>
+            <strong>Lan Anh Sports</strong>
             <small>ADMINISTRATION</small>
           </div>
         </div>
@@ -113,7 +113,7 @@ export default function AdminLogin({ onLogin }) {
         </form>
 
         <p className="admin-login-footer">
-          HỆ THỐNG QUẢN TRỊ · Lan Anh Sport
+          HỆ THỐNG QUẢN TRỊ · Lan Anh Sports
         </p>
       </section>
     </main>
