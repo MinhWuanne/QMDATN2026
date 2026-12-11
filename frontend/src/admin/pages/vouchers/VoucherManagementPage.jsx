@@ -324,7 +324,13 @@ export default function VoucherManagementPage({
   }, [queryString, request]);
 
   useEffect(() => {
-    loadVouchers();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadVouchers();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadVouchers]);
 
   function updateFilter(name, value) {
