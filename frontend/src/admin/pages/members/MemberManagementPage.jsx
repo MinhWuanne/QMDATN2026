@@ -152,6 +152,7 @@ export default function MemberManagementPage({
   // ==========================================
 
   const loadMembers = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -198,6 +199,7 @@ export default function MemberManagementPage({
   // ==========================================
 
   const loadStats = useCallback(async () => {
+    await Promise.resolve();
     setStatsLoading(true);
 
     try {
