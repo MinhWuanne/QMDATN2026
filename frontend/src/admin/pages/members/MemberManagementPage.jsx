@@ -945,6 +945,33 @@ export default function MemberManagementPage({
                   </div>
                 </section>
 
+                {/* MEMBERSHIP & LOYALTY */}
+                <section className="member-detail-section">
+                  <h3>Hạng thành viên & điểm thưởng</h3>
+                  <div className="member-loyalty-admin">
+                    <div>
+                      <span>HẠNG HIỆN TẠI</span>
+                      <strong>{selectedMember.membership?.currentTier?.name || "Silver"}</strong>
+                      <small>{selectedMember.membership?.currentTier?.key || "SILVER"}</small>
+                    </div>
+                    <div>
+                      <span>ĐIỂM TÍCH LŨY</span>
+                      <strong>{Number(selectedMember.membership?.points || 0).toLocaleString("vi-VN")}</strong>
+                      <small>1 điểm / 10.000đ chi tiêu hợp lệ</small>
+                    </div>
+                    <div>
+                      <span>VOUCHER CÒN KHẢ DỤNG</span>
+                      <strong>{(selectedMember.membership?.vouchers || []).filter((voucher) => voucher.isAvailable).length}</strong>
+                      <small>Từ các chương trình đang hoạt động</small>
+                    </div>
+                    <div>
+                      <span>TIẾN ĐỘ HẠNG TIẾP THEO</span>
+                      <strong>{selectedMember.membership?.isMaxTier ? "MAX" : formatCurrency(selectedMember.membership?.remainingAmount)}</strong>
+                      <small>{selectedMember.membership?.nextTier?.name ? "Còn thiếu để lên " + selectedMember.membership.nextTier.name : "Đã đạt hạng cao nhất"}</small>
+                    </div>
+                  </div>
+                </section>
+
                 {/* RECENT ORDERS */}
                 <section className="member-detail-section">
                   <h3>10 đơn hàng gần nhất</h3>
