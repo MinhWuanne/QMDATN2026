@@ -28,6 +28,7 @@ const PORT = process.env.PORT || 3000;
 const adminCatalogRoutes = require("./routes/admin/catalog.routes");
 const adminVoucherRoutes = require("./routes/admin/voucher.routes");
 const adminMemberRoutes = require("./routes/admin/member.routes");
+const adminDashboardRoutes = require("./modules/admin/dashboard.routes");
 
 const memberRoutes = require("./routes/member.routes");
 const adminChatRoutes = require("./routes/admin/chat.routes");
@@ -135,6 +136,7 @@ app.use(
 
 app.use("/api/admin/vouchers", adminVoucherRoutes);
 app.use("/api/admin/members", adminMemberRoutes);
+app.use("/api/admin/dashboard", adminDashboardRoutes);
 
 app.use("/api/member", memberRoutes);
 app.use("/api/admin/chat", adminChatRoutes);
