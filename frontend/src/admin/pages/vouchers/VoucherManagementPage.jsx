@@ -443,8 +443,8 @@ export default function VoucherManagementPage({
       if (distributionFilters.minSpend !== "") filters.minSpend = Number(distributionFilters.minSpend);
       if (distributionFilters.maxSpend !== "") filters.maxSpend = Number(distributionFilters.maxSpend);
       if (distributionFilters.minOrders !== "") filters.minOrders = Number(distributionFilters.minOrders);
-      if (distributionFilters.joinedAfter) filters.joinedAfter = new Date(distributionFilters.joinedAfter).toISOString();
-      if (distributionFilters.joinedBefore) filters.joinedBefore = new Date(distributionFilters.joinedBefore).toISOString();
+      if (distributionFilters.joinedAfter) filters.joinedAfter = new Date(`${distributionFilters.joinedAfter}T00:00:00`).toISOString();
+      if (distributionFilters.joinedBefore) filters.joinedBefore = new Date(`${distributionFilters.joinedBefore}T23:59:59.999`).toISOString();
       if (Object.keys(filters).length === 0) {
         setDistributionError("Hãy nhập ít nhất một điều kiện để xác định nhóm thành viên.");
         return;
@@ -625,7 +625,7 @@ export default function VoucherManagementPage({
 
       <div className="voucher-member-wallet-note">
         <strong>Member Voucher Wallet</strong>
-        <span>Voucher đang hoạt động sẽ xuất hiện trong Ví voucher của thành viên. Hạn sử dụng, số lượt toàn hệ thống và giới hạn mỗi tài khoản được kiểm tra lại tại bước thanh toán.</span>
+        <span>Voucher công khai hiển thị với mọi thành viên; voucher riêng chỉ xuất hiện trong ví của tài khoản được Admin phân phối. Hạn sử dụng và giới hạn lượt được kiểm tra lại tại bước thanh toán.</span>
       </div>
 
       {notice && (
@@ -1278,14 +1278,39 @@ export default function VoucherManagementPage({
                   {distributionMode === "SELECTED" && (
                     <div className="catalog-form-field voucher-field-full">
                       <span>Chọn thành viên ({distributionSelectedIds.length} đã chọn)</span>
-                      <input
-                        type="search"
-                        value={distributionSearch}
-                        onChange={(event) => setDistributionSearch(event.target.value)}
-                        placeholder="Tìm tên, email hoặc số điện thoại..."
-                      />
+                      <div className="voucher-distribution-search">
+                        <input
+                          type="search"
+                          value={distributionSearch}
+                          onChange={(event) => setDistributionSearch(event.target.value)}
+                          placeholder="Tìm tên, email hoặc số điện thoại..."
+                        />
+                        <button
+                          type="button"
+                          className="catalog-secondary-button"
+                          disabled={distributionSaving || distributionLoading}
+                          onClick={async () => {
+                            setDistributionLoading(true);
+                            setDistributionError("");
+                            try {
+                              const result = await adminMemberService.list(
+                                { page: 1, limit: 100, status: "ACTIVE", search: distributionSearch.trim() },
+                                accessToken,
+                                onSessionUpdate
+                              );
+                              setDistributionMembers(result.items || []);
+                            } catch (searchError) {
+                              setDistributionError(searchError.message || "Không thể tìm thành viên.");
+                            } finally {
+                              setDistributionLoading(false);
+                            }
+                          }}
+                        >
+                          Tìm thành viên
+                        </button>
+                      </div>
                       <div className="voucher-distribution-member-list">
-                        {distributionMembers.filter((member) => [member.fullName, member.email, member.phone].some((value) => String(value || "").toLowerCase().includes(distributionSearch.toLowerCase()))).map((member) => (
+                        {distributionMembers.map((member) => (
                           <label key={member.id}>
                             <input
                               type="checkbox"
@@ -1329,6 +1354,12 @@ export default function VoucherManagementPage({
                   )}
                 </div>
 
+                {distributionVoucher.audienceType === "PUBLIC" && (
+                  <div className="voucher-lock-notice">
+                    <strong>Chuyển voucher sang phạm vi riêng</strong>
+                    <span>Sau khi phát hành, mã này chỉ dùng được bởi các thành viên được cấp. Voucher công khai đã có lượt sử dụng không thể chuyển đổi.</span>
+                  </div>
+                )}
                 {distributionError && <div className="voucher-alert voucher-alert-error" role="alert">{distributionError}</div>}
                 <div className="catalog-modal-actions">
                   <button type="button" className="catalog-secondary-button" onClick={closeDistribution} disabled={distributionSaving}>Hủy</button>
