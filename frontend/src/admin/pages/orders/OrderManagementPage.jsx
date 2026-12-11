@@ -302,7 +302,13 @@ export default function OrderManagementPage({
   ]);
 
   useEffect(() => {
-    loadOrders();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOrders();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadOrders]);
 
   // =========================
