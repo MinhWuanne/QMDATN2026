@@ -221,11 +221,23 @@ export default function MemberManagementPage({
   }, [accessToken, onSessionExpired, onSessionUpdate]);
 
   useEffect(() => {
-    loadMembers();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadMembers();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadMembers]);
 
   useEffect(() => {
-    loadStats();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadStats();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadStats]);
 
   // ==========================================
