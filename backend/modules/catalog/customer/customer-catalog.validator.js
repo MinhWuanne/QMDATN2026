@@ -32,8 +32,8 @@ function validateListQuery(req, res, next) {
     if (!Number.isInteger(page) || page < 1 || page > 100000) {
         return sendValidationError(res, "page phải là số nguyên lớn hơn hoặc bằng 1.");
     }
-    if (!Number.isInteger(limit) || limit < 1 || limit > 48) {
-        return sendValidationError(res, "limit phải là số nguyên từ 1 đến 48.");
+    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+        return sendValidationError(res, "limit phải là số nguyên từ 1 đến 50.");
     }
 
     const sort = String(query.sort || "newest");
