@@ -73,7 +73,7 @@ export default function MembershipBenefitsPage({ accessToken, onSessionRefresh, 
       </section>
 
       <section className="membership-section">
-        <div className="membership-section-heading"><div><span>YOUR REWARDS</span><h3>Ví voucher</h3><p>Các mã ưu đãi hiện có dành cho tài khoản của bạn.</p></div><strong>{(membership.vouchers || []).filter((voucher) => voucher.isAvailable).length} MÃ CÓ THỂ DÙNG</strong></div>
+        <div className="membership-section-heading"><div><span>YOUR REWARDS</span><h3>Ví voucher</h3><p>Các mã ưu đãi đang được cửa hàng phát hành. Điều kiện áp dụng được kiểm tra khi thanh toán.</p></div><strong>{(membership.vouchers || []).filter((voucher) => voucher.isAvailable).length} MÃ CÓ THỂ DÙNG</strong></div>
         {error && <div className="membership-error" role="alert">{error}</div>}
         {membership.vouchers?.length ? <div className="membership-voucher-grid">
           {membership.vouchers.map((voucher) => <article className={`membership-voucher ${voucher.isAvailable ? "is-available" : "is-unavailable"}`} key={voucher.id}>
