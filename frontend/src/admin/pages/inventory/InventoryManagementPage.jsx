@@ -416,7 +416,7 @@ export default function InventoryManagementPage({
         ),
 
         inventoryService.listMovements(
-          historyInventory.variantId,
+          historyVariantId,
           {
             page: movementPagination.page,
             limit: movementPagination.limit,
