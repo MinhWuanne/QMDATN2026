@@ -364,11 +364,23 @@ export default function ProductManagementPage({
   ]);
 
   useEffect(() => {
-    loadOptions();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOptions();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadOptions]);
 
   useEffect(() => {
-    loadProducts();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadProducts();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadProducts]);
 
   function updateForm(field, value) {
