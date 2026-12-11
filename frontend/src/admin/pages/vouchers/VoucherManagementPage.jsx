@@ -139,7 +139,7 @@ function buildForm(voucher) {
   };
 }
 
-function toPayload(form, isCreate) {
+function toPayload(form, isCreate, hasUsage) {
   const payload = {
     description: form.description.trim() || null,
     startsAt: toIsoDate(form.startsAt),
@@ -149,7 +149,7 @@ function toPayload(form, isCreate) {
       form.usageLimit.trim() === "" ? null : Number(form.usageLimit),
   };
 
-  if (isCreate) {
+  if (isCreate || !hasUsage) {
     payload.code = form.code.trim().toUpperCase();
     payload.discountType = form.discountType;
     payload.discountValue = Number(form.discountValue);
@@ -416,7 +416,7 @@ export default function VoucherManagementPage({
     setFormError("");
 
     try {
-      const payload = toPayload(form, isCreate);
+      const payload = toPayload(form, isCreate, hasUsage);
 
       const result = await request(
         isCreate ? "" : `/${selectedVoucher.id}`,
