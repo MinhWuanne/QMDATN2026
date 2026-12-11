@@ -164,9 +164,18 @@ export default function CheckoutPage({
   const [redirectingToPayment, setRedirectingToPayment] = useState(false);
 
   useEffect(() => {
-    setVoucherResult(null);
-    setVoucherError("");
-    setVoucherSuccess("");
+    let active = true;
+
+    queueMicrotask(() => {
+      if (!active) return;
+      setVoucherResult(null);
+      setVoucherError("");
+      setVoucherSuccess("");
+    });
+
+    return () => {
+      active = false;
+    };
   }, [selectedCartItemIdsKey]);
 
   const discountAmount = voucherResult?.valid
@@ -186,6 +195,7 @@ export default function CheckoutPage({
   );
 
   const loadCheckoutData = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
