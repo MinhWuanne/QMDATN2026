@@ -10,6 +10,9 @@ const money = (value) => new Intl.NumberFormat("vi-VN").format(Number(value || 0
 
 function readFilters(search = window.location.search) {
   const params = new URLSearchParams(search);
+  const requestedPage = Number(params.get("page") || 1);
+  const allowedSorts = new Set(["newest", "oldest", "price_asc", "price_desc", "name_asc", "name_desc"]);
+  const requestedSort = params.get("sort") || "newest";
   return {
     search: params.get("search") || "",
     categoryId: params.get("categoryId") || "",
@@ -19,8 +22,8 @@ function readFilters(search = window.location.search) {
     color: params.get("color") || "",
     variant: params.get("variant") || "",
     inStock: params.get("inStock") === "true",
-    sort: params.get("sort") || "newest",
-    page: Math.max(1, Number(params.get("page") || 1)),
+    sort: allowedSorts.has(requestedSort) ? requestedSort : "newest",
+    page: Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1,
   };
 }
 
