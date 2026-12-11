@@ -56,6 +56,7 @@ export default function OrderDetailPage({
   const [actionError, setActionError] = useState("");
 
   const loadOrder = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
