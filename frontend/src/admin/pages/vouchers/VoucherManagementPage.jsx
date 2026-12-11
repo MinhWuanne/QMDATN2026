@@ -46,6 +46,7 @@ function normalizeVoucher(voucher) {
     ...voucher,
     usageCount: voucher.usageCount ?? voucher._count?.usages ?? 0,
     orderCount: voucher.orderCount ?? voucher._count?.orders ?? 0,
+    recipientCount: voucher.recipientCount ?? voucher._count?.grants ?? 0,
   };
 }
 
@@ -1157,6 +1158,16 @@ export default function VoucherManagementPage({
                     <span>Lượt mỗi người</span>
                     <strong>{selectedVoucher.perUserLimit}</strong>
                   </div>
+                  <div>
+                    <span>Phạm vi phát hành</span>
+                    <strong>{selectedVoucher.audienceType === "TARGETED" ? "Voucher riêng" : "Công khai"}</strong>
+                  </div>
+                  {selectedVoucher.audienceType === "TARGETED" && (
+                    <div>
+                      <span>Thành viên được cấp</span>
+                      <strong>{selectedVoucher.recipientCount ?? 0}</strong>
+                    </div>
+                  )}
                   <div>
                     <span>Đã sử dụng</span>
                     <strong>{selectedVoucher.usageCount}</strong>
