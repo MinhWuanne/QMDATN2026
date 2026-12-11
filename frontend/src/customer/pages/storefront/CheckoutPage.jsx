@@ -50,6 +50,7 @@ function getOrderNumber(order) {
 function getVoucherErrorMessage(error) {
   const messages = {
     VOUCHER_NOT_FOUND: "Mã giảm giá không tồn tại.",
+    VOUCHER_NOT_ASSIGNED_TO_MEMBER: "Voucher này không được cấp cho tài khoản của bạn.",
     VOUCHER_INACTIVE: "Mã giảm giá hiện không hoạt động.",
     VOUCHER_OUTSIDE_VALID_PERIOD:
       "Mã giảm giá chưa bắt đầu hoặc đã hết hạn.",
