@@ -7,6 +7,7 @@ import OrderManagementPage from "./orders/OrderManagementPage.jsx";
 import VoucherManagementPage from "./vouchers/VoucherManagementPage.jsx";
 import MemberManagementPage from "./members/MemberManagementPage.jsx";
 import AdminChatPage from "./chat/AdminChatPage.jsx";
+import { refreshAdminSession } from "../services/admin-auth.service.js";
 
 const navigation = [
   {
@@ -63,6 +64,9 @@ export default function AdminDashboard({
 }) {
   const [currentPath, setCurrentPath] = useState(getCurrentPath());
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [overview, setOverview] = useState(null);
+  const [overviewLoading, setOverviewLoading] = useState(false);
+  const [overviewError, setOverviewError] = useState("");
 
   useEffect(() => {
     function handlePopState() {
@@ -76,6 +80,47 @@ export default function AdminDashboard({
       window.removeEventListener("popstate", handlePopState);
     };
   }, []);
+
+  useEffect(() => {
+    if (currentPath !== "/admin") return;
+    let cancelled = false;
+    async function loadOverview() {
+      setOverviewLoading(true);
+      setOverviewError("");
+      async function request(token) {
+        const response = await fetch("/api/admin/dashboard/overview", {
+          credentials: "include",
+          headers: { Authorization: "Bearer " + token },
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(result.message || "Không tải được dữ liệu tổng quan.");
+          error.status = response.status;
+          throw error;
+        }
+        return result.data;
+      }
+      try {
+        let data;
+        try { data = await request(accessToken); }
+        catch (error) {
+          if (error.status !== 401) throw error;
+          const refreshed = await refreshAdminSession();
+          const token = refreshed && refreshed.tokens && refreshed.tokens.accessToken;
+          if (!token || !refreshed.user || refreshed.user.role !== "ADMIN") throw new Error("Phiên quản trị đã hết hạn.");
+          onSessionUpdate && onSessionUpdate({ user: refreshed.user, accessToken: token });
+          data = await request(token);
+        }
+        if (!cancelled) setOverview(data);
+      } catch (error) {
+        if (!cancelled) setOverviewError(error.message || "Không thể tải thống kê.");
+      } finally {
+        if (!cancelled) setOverviewLoading(false);
+      }
+    }
+    loadOverview();
+    return () => { cancelled = true; };
+  }, [currentPath, accessToken, onSessionUpdate]);
 
   function navigate(path) {
     if (path === currentPath) {
@@ -198,29 +243,36 @@ export default function AdminDashboard({
           )}
 
           {currentPath === "/admin" ? (
-            <section className="admin-welcome">
-              <span className="admin-eyebrow">WORKSPACE OVERVIEW</span>
-              <h2>Xin chào, {user?.fullName || "Quản trị viên"}.</h2>
-              <p>Chào mừng bạn đến với hệ thống quản lý cửa hàng.</p>
-
-              <div className="admin-overview-grid">
-                <article className="admin-overview-card admin-overview-primary">
-                  <span>CATALOG MANAGEMENT</span>
-                  <h3>Quản lý danh mục sản phẩm</h3>
-                  <p>Tổ chức danh mục và thương hiệu cho cửa hàng.</p>
-                  <button onClick={() => navigate("/admin/categories")}>
-                    Quản lý danh mục <span>↗</span>
-                  </button>
-                </article>
-
-                <article className="admin-overview-card">
-                  <span>BRAND MANAGEMENT</span>
-                  <h3>Thương hiệu</h3>
-                  <p>Quản lý các thương hiệu kinh doanh.</p>
-                  <button onClick={() => navigate("/admin/brands")}>
-                    Quản lý thương hiệu <span>↗</span>
-                  </button>
-                </article>
+            <section className="admin-dashboard-overview">
+              <div className="admin-dashboard-heading">
+                <div><span className="admin-eyebrow">LAN ANH SPORTS / BUSINESS INTELLIGENCE</span><h2>Xin chào, {user?.fullName || "Quản trị viên"}.</h2><p>Tổng quan kinh doanh từ dữ liệu hệ thống.</p></div>
+              <button className="admin-dashboard-refresh" type="button" onClick={() => setCurrentPath("/admin")}>Cập nhật</button>
+              </div>
+              {overviewError && <div className="admin-alert admin-alert-error" role="alert">{overviewError}</div>}
+              {overviewLoading && !overview && <div className="admin-dashboard-loading" role="status">Đang tải số liệu…</div>}
+              {overview && <>
+                <div className="admin-dashboard-kpis">
+                  <article><span>DOANH THU ĐÃ GIAO</span><strong>{new Intl.NumberFormat("vi-VN").format(overview.revenue || 0)} ₫</strong><small>Đơn đã giao / hoàn tất</small></article>
+                  <article><span>TỔNG ĐƠN HÀNG</span><strong>{overview.ordersCount || 0}</strong><small>Đơn hàng toàn hệ thống</small></article>
+                  <article><span>KHÁCH HÀNG ACTIVE</span><strong>{overview.customersCount || 0}</strong><small>Tài khoản đang hoạt động</small></article>
+                  <article><span>SẢN PHẨM ACTIVE</span><strong>{overview.productsCount || 0}</strong><small>Sản phẩm kinh doanh</small></article>
+                  <article className={(overview.lowStockCount || 0) ? "is-warning" : ""}><span>CẢNH BÁO TỒN KHO</span><strong>{overview.lowStockCount || 0}</strong><small>SKU có tồn ≤ 5</small></article>
+                </div>
+                <div className="admin-dashboard-charts">
+                  <section className="admin-dashboard-chart-card"><header><div><span>REVENUE PERFORMANCE</span><h3>Doanh thu 6 tháng</h3></div><small>VND</small></header>
+                    <div className="admin-revenue-chart" role="img" aria-label="Biểu đồ doanh thu theo tháng">
+                      {(overview.monthlyRevenue || []).map((item) => { const max = Math.max(1, ...(overview.monthlyRevenue || []).map(x => x.revenue || 0)); const height = Math.max(3, Math.round((item.revenue || 0) / max * 100)); return <div className="admin-revenue-column" key={item.label}><strong>{new Intl.NumberFormat("vi-VN", { notation: "compact" }).format(item.revenue || 0)}</strong><div className="admin-revenue-bar-track"><span style={{ height: height + "%" }} /></div><small>{item.label}</small></div>; })}
+                    </div>
+                  </section>
+                  <section className="admin-dashboard-chart-card"><header><div><span>ORDER DISTRIBUTION</span><h3>Trạng thái đơn hàng</h3></div><small>ĐƠN</small></header>
+                    <div className="admin-order-status-chart">
+                      {(overview.orderStatuses || []).map(item => { const max = Math.max(1, ...(overview.orderStatuses || []).map(x => x.count || 0)); return <div className="admin-status-chart-row" key={item.status}><div><span>{item.status.replaceAll("_", " ")}</span><strong>{item.count}</strong></div><div className="admin-status-chart-track"><span style={{ width: Math.round((item.count || 0) / max * 100) + "%" }} /></div></div>; })}
+                    </div>
+                  </section>
+                </div>
+              </>}
+              <div className="admin-dashboard-shortcuts">
+                <button onClick={() => navigate("/admin/products")}>Quản lý sản phẩm ↗</button><button onClick={() => navigate("/admin/orders")}>Theo dõi đơn hàng ↗</button><button onClick={() => navigate("/admin/inventory")}>Kiểm tra kho hàng ↗</button><button onClick={() => navigate("/admin/vouchers")}>Quản lý Voucher ↗</button>
               </div>
             </section>
           ) : currentPath === "/admin/categories" ? (
