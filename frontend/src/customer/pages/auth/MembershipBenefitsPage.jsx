@@ -3,6 +3,13 @@ import { getMyMembership } from "../../services/membership.service.js";
 import "./membership-benefits.css";
 
 const money = (value) => new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(Number(value || 0));
+const voucherStatusLabel = {
+  AVAILABLE: "CÓ THỂ SỬ DỤNG",
+  USED: "ĐÃ SỬ DỤNG",
+  EXPIRED: "ĐÃ HẾT HẠN",
+  UPCOMING: "SẮP DIỄN RA",
+  UNAVAILABLE: "HẾT LƯỢT",
+};
 
 export default function MembershipBenefitsPage({ accessToken, onSessionRefresh, onSessionExpired }) {
   const [membership, setMembership] = useState(null);
@@ -72,7 +79,7 @@ export default function MembershipBenefitsPage({ accessToken, onSessionRefresh, 
           {membership.vouchers.map((voucher) => <article className={`membership-voucher ${voucher.isAvailable ? "is-available" : "is-unavailable"}`} key={voucher.id}>
             <div className="membership-voucher-value">{voucher.discountType === "PERCENTAGE" ? `${Number(voucher.discountValue)}%` : money(voucher.discountValue)}</div>
             <div className="membership-voucher-info"><strong>{voucher.code}</strong><p>{voucher.description || "Ưu đãi dành cho thành viên"}</p><small>Đơn tối thiểu {money(voucher.minOrderAmount)} · HSD {new Date(voucher.endsAt).toLocaleDateString("vi-VN")}</small></div>
-            <button disabled={!voucher.isAvailable} onClick={() => copyCode(voucher.code)}>{copiedCode === voucher.code ? "ĐÃ SAO CHÉP" : voucher.isAvailable ? "SAO CHÉP MÃ" : "CHƯA KHẢ DỤNG"}</button>
+            <button disabled={!voucher.isAvailable} onClick={() => copyCode(voucher.code)}>{copiedCode === voucher.code ? "ĐÃ SAO CHÉP" : voucher.isAvailable ? "SAO CHÉP MÃ" : (voucherStatusLabel[voucher.status] || "CHƯA KHẢ DỤNG")}</button>
           </article>)}
         </div> : <div className="membership-empty"><strong>Ví voucher đang trống</strong><p>Những ưu đãi đang diễn ra sẽ xuất hiện tại đây.</p></div>}
       </section>
