@@ -43,24 +43,23 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
     Promise.all([getCustomerCatalogCategories(), getCustomerCatalogBrands()])
       .then(([categoryResult, brandResult]) => {
         if (!active) return;
-        const nextCategories = categoryResult.data || [];
-        setCategories(nextCategories);
+        setCategories(categoryResult.data || []);
         setBrands(brandResult.data || []);
-        const categoryQuery = new URLSearchParams(locationSearch).get("category");
-        if (categoryQuery && !filters.categoryId) {
-          const matched = nextCategories.find((item) =>
-            item.slug === categoryQuery || item.name.toLowerCase() === categoryQuery.toLowerCase()
-          );
-          if (matched) {
-            const nextFilters = { ...filters, categoryId: matched.id };
-            setDraft(nextFilters);
-            setFilters(nextFilters);
-          }
-        }
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [locationSearch, filters.categoryId]);
+  }, []);
+
+  useEffect(() => {
+    const categoryQuery = new URLSearchParams(locationSearch).get("category");
+    if (!categoryQuery || !categories.length) return;
+    const matched = categories.find((item) =>
+      item.slug === categoryQuery || item.name.toLowerCase() === categoryQuery.toLowerCase()
+    );
+    if (!matched) return;
+    setFilters((current) => current.categoryId ? current : { ...current, categoryId: matched.id });
+    setDraft((current) => current.categoryId ? current : { ...current, categoryId: matched.id });
+  }, [locationSearch, categories]);
 
   useEffect(() => {
     let active = true;
