@@ -550,7 +550,7 @@ async function getMyMembership(userId) {
         benefits: [
             { title: "Tích lũy điểm thưởng", description: "Nhận điểm theo chi tiêu hợp lệ và theo dõi tổng điểm tại Member Center.", status: "ACTIVE" },
             { title: "Ví voucher cá nhân", description: "Theo dõi mã ưu đãi đang có hiệu lực và giới hạn sử dụng.", status: "ACTIVE" },
-            { title: "Ưu đãi theo hạng", description: "Các chương trình ưu đãi theo hạng thành viên sẽ được áp dụng khi có chiến dịch tương ứng.", status: "ACTIVE" },
+            { title: "Đặc quyền theo hạng", description: "Ưu đãi riêng theo Silver, Gold và Platinum sẽ được kích hoạt theo từng chiến dịch.", status: "COMING_SOON" },
         ],
     };
 }
