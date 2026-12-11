@@ -15,6 +15,7 @@ const {
     voucherStatusUpdateSchema,
     voucherListQuerySchema,
     voucherIdParamsSchema,
+    voucherDistributionSchema,
 } = require("../../modules/voucher/voucher.validator");
 
 const router = express.Router();
@@ -53,6 +54,14 @@ router.patch(
     validate(voucherIdParamsSchema, "params"),
     validate(voucherUpdateSchema),
     controller.updateVoucher
+);
+
+// POST /api/admin/vouchers/:id/distribute
+router.post(
+    "/:id/distribute",
+    validate(voucherIdParamsSchema, "params"),
+    validate(voucherDistributionSchema),
+    controller.distributeVoucher
 );
 
 // PATCH /api/admin/vouchers/:id/status
