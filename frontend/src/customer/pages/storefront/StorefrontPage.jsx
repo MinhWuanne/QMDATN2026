@@ -582,7 +582,7 @@ export default function StorefrontPage({
     if (matchedCategory) {
       handleCategoryClick(matchedCategory.name);
     } else {
-      onNavigate?.("/products");
+      handleBrowseProducts();
     }
   }
 
@@ -626,7 +626,7 @@ export default function StorefrontPage({
             Trang chủ
           </button>
 
-          <button onClick={() => onNavigate?.("/products")}>
+          <button onClick={() => handleBrowseProducts()}>
             Tất cả sản phẩm
           </button>
 
@@ -729,7 +729,7 @@ export default function StorefrontPage({
               <button
                 type="button"
                 className="store-primary-button"
-                onClick={() => onNavigate?.("/products")}
+                onClick={() => handleBrowseProducts()}
               >
                 KHÁM PHÁ SẢN PHẨM <span>↗</span>
               </button>
@@ -868,7 +868,7 @@ export default function StorefrontPage({
             <button
               type="button"
               className="store-passion-card passion-pickleball"
-              onClick={() => onNavigate?.("/products")}
+              onClick={() => handleBrowseProducts()}
             >
               <img
                 src="https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=1200&q=85"
@@ -889,7 +889,7 @@ export default function StorefrontPage({
             <button
               type="button"
               className="store-passion-card passion-apparel"
-              onClick={() => onNavigate?.("/products")}
+              onClick={() => handleBrowseProducts()}
             >
               <img
                 src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85"
@@ -928,7 +928,7 @@ export default function StorefrontPage({
             <button
               type="button"
               className="store-text-link"
-              onClick={() => onNavigate?.("/products")}
+              onClick={() => handleBrowseProducts()}
             >
               Tất cả sản phẩm ↗
             </button>
@@ -990,7 +990,7 @@ export default function StorefrontPage({
             <button
               type="button"
               className="store-text-link"
-              onClick={() => onNavigate?.("/products")}
+              onClick={() => handleBrowseProducts()}
             >
               Khám phá cửa hàng ↗
             </button>
@@ -1025,7 +1025,7 @@ export default function StorefrontPage({
               </p>
               <button
                 type="button"
-                onClick={() => onNavigate?.("/products")}
+                onClick={() => handleBrowseProducts()}
               >
                 KHÁM PHÁ SẢN PHẨM ↗
               </button>
@@ -1476,7 +1476,7 @@ export default function StorefrontPage({
           <div>
             <strong>Khám phá</strong>
 
-            <button onClick={() => onNavigate?.("/products")}>
+            <button onClick={() => handleBrowseProducts()}>
               Tất cả sản phẩm
             </button>
 
