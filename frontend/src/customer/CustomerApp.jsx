@@ -10,6 +10,7 @@ import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
 import ResetPassword from "./pages/auth/ResetPassword.jsx";
 import Dashboard from "./pages/auth/Dashboard.jsx";
 import StorefrontPage from "./pages/storefront/StorefrontPage.jsx";
+import ProductsCatalogPage from "./pages/storefront/ProductsCatalogPage.jsx";
 import CartPage from "./pages/storefront/CartPage.jsx";
 import ProductDetailPage from "./pages/storefront/ProductDetailPage.jsx";
 import CheckoutPage from "./pages/storefront/CheckoutPage.jsx";
@@ -488,7 +489,9 @@ function CustomerApp() {
       default: {
         const productDetailMatch = path.match(/^\/products\/([^/]+)$/);
 
-        const guestPage = productDetailMatch ? (
+        const guestPage = path === "/products" ? (
+          <ProductsCatalogPage onNavigate={navigate} onRequireLogin={handleRequireLogin} />
+        ) : productDetailMatch ? (
           <ProductDetailPage
             productId={decodeURIComponent(productDetailMatch[1])}
             user={null}
@@ -548,6 +551,12 @@ function CustomerApp() {
             ? decodeURIComponent(orderDetailMatch[1])
             : null
         }
+      />
+    ) : path === "/products" ? (
+      <ProductsCatalogPage
+        onNavigate={navigate}
+        onRequireLogin={handleRequireLogin}
+        onOpenSupport={() => setSupportOpen(true)}
       />
     ) : productDetailMatch ? (
       <ProductDetailPage
