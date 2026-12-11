@@ -56,6 +56,10 @@ function validateListQuery(req, res, next) {
     if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
         return sendValidationError(res, "Giá tối thiểu không được lớn hơn giá tối đa.");
     }
+    if (query.color !== undefined &&
+        (typeof query.color !== "string" || query.color.length > 60)) {
+        return sendValidationError(res, "color không hợp lệ hoặc vượt quá 60 ký tự.");
+    }
     if (query.inStock !== undefined &&
         !["true", "false"].includes(String(query.inStock).toLowerCase())) {
         return sendValidationError(res, "inStock chỉ được là true hoặc false.");
@@ -74,6 +78,7 @@ function validateListQuery(req, res, next) {
         brandId: query.brandId,
         minPrice,
         maxPrice,
+        color: typeof query.color === "string" ? query.color.trim() : "",
         inStock: query.inStock === undefined ? undefined : String(query.inStock).toLowerCase() === "true",
         featured: query.featured === undefined ? undefined : String(query.featured).toLowerCase() === "true",
     };
