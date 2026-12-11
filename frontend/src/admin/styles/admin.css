@@ -4211,3 +4211,16 @@ REUSE GUIDELINES
 .voucher-member-wallet-note strong{font-size:11px;white-space:nowrap;color:#222}
 .voucher-member-wallet-note span{font-size:11px;line-height:1.6;color:#6f706b}
 @media(max-width:620px){.voucher-member-wallet-note{flex-direction:column;gap:5px}}
+
+
+/* Targeted member voucher distribution */
+.voucher-distribution-options{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.voucher-distribution-options label{display:flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid #dedbd3;background:#faf9f6;font-size:12px;font-weight:700}
+.voucher-distribution-member-list{max-height:260px;overflow:auto;border:1px solid #e6e3db;margin-top:8px}
+.voucher-distribution-member-list label{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #eeece6;cursor:pointer}
+.voucher-distribution-member-list label:last-child{border-bottom:0}
+.voucher-distribution-member-list label>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.voucher-distribution-member-list strong{font-size:12px;color:#292a27}
+.voucher-distribution-member-list small{font-size:10px;color:#777;overflow-wrap:anywhere}
+.voucher-distribution-member-list input,.voucher-distribution-options input{accent-color:#b63232}
+.voucher-distribution-member-list>small{display:block;padding:14px;color:#777}
