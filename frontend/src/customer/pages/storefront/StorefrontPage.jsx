@@ -261,6 +261,8 @@ function ProductCard({
 export default function StorefrontPage({
   user,
   cartCount = 0,
+  path = "/",
+  locationSearch = "",
   onNavigate,
   onRequireLogin,
   onAddToCart,
@@ -445,6 +447,29 @@ export default function StorefrontPage({
     };
   }, [search]);
 
+  useEffect(() => {
+    if (path !== "/products") return;
+
+    const requestedCategory = new URLSearchParams(locationSearch).get("category");
+    if (requestedCategory) {
+      const matchedCategory = categories.find(
+        (category) =>
+          category.name.toLowerCase() === requestedCategory.toLowerCase()
+      );
+      setActiveCategory(matchedCategory?.name || "Tất cả");
+    } else {
+      setActiveCategory("Tất cả");
+    }
+
+    const frameId = window.requestAnimationFrame(() => {
+      document
+        .querySelector(".store-products-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [path, locationSearch, categories]);
+
   // =========================================
   // FILTER PRODUCTS
   // =========================================
@@ -507,6 +532,7 @@ export default function StorefrontPage({
 
   function handleCategoryClick(categoryName) {
     setActiveCategory(categoryName);
+    onNavigate?.(`/products?category=${encodeURIComponent(categoryName)}`);
 
     document
       .querySelector(".store-products-section")
@@ -514,6 +540,17 @@ export default function StorefrontPage({
         behavior: "smooth",
         block: "start",
       });
+  }
+
+  function handleBrowseProducts() {
+    if (path === "/products" && !locationSearch) {
+      document
+        .querySelector(".store-products-section")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    onNavigate?.(`/products`);
   }
 
   function handleResetFilters() {
@@ -532,7 +569,7 @@ export default function StorefrontPage({
 
   function handleSportClick(sport) {
     if (!sport.keywords.length) {
-      onNavigate?.("/products");
+      handleBrowseProducts();
       return;
     }
 
@@ -583,7 +620,7 @@ export default function StorefrontPage({
 
         <nav className="store-main-nav">
           <button
-            className="active"
+            className={path === "/" ? "active" : ""}
             onClick={() => onNavigate?.("/")}
           >
             Trang chủ
@@ -646,13 +683,22 @@ export default function StorefrontPage({
               <span>Tài khoản</span>
             </button>
           ) : (
-            <button
-              type="button"
-              className="store-login-button"
-              onClick={onRequireLogin}
-            >
-              Đăng nhập <span>↗</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="store-register-button"
+                onClick={() => onNavigate?.("/register")}
+              >
+                Đăng ký
+              </button>
+              <button
+                type="button"
+                className="store-login-button"
+                onClick={() => onNavigate?.("/login")}
+              >
+                Đăng nhập <span>↗</span>
+              </button>
+            </>
           )}
         </div>
       </header>
@@ -800,7 +846,7 @@ export default function StorefrontPage({
               type="button"
               className="store-passion-card passion-badminton"
               onClick={() =>
-                onNavigate?.("/products?category=Vợt cầu lông")
+                handleCategoryClick("Vợt cầu lông")
               }
             >
               <img
