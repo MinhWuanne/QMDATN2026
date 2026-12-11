@@ -243,7 +243,13 @@ export default function CheckoutPage({
   }, [accessToken, requestContext, onCartChange, isBuyNow]);
 
   useEffect(() => {
-    loadCheckoutData();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadCheckoutData();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadCheckoutData]);
 
   function handleVoucherCodeChange(event) {
