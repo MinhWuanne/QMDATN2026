@@ -448,13 +448,26 @@ function membershipForSpend(spend) {
 async function getMemberVoucherWallet(userId) {
     const now = new Date();
     const vouchers = await prisma.voucher.findMany({
-        where: { isActive: true },
+        where: {
+            isActive: true,
+            OR: [
+                { audienceType: "PUBLIC" },
+                {
+                    audienceType: "TARGETED",
+                    grants: { some: { userId, revokedAt: null } },
+                },
+            ],
+        },
         orderBy: [{ endsAt: "asc" }, { createdAt: "desc" }],
         include: {
             _count: { select: { usages: true } },
             usages: {
                 where: { userId },
                 select: { id: true, usedAt: true },
+            },
+            grants: {
+                where: { userId, revokedAt: null },
+                select: { id: true, grantedAt: true, grantedTier: true },
             },
         },
     });
@@ -476,6 +489,9 @@ async function getMemberVoucherWallet(userId) {
                         : "AVAILABLE";
         return {
             id: voucher.id,
+            audienceType: voucher.audienceType,
+            grantedAt: voucher.grants[0]?.grantedAt ?? null,
+            grantedTier: voucher.grants[0]?.grantedTier ?? null,
             code: voucher.code,
             description: voucher.description,
             discountType: voucher.discountType,
