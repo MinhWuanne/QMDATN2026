@@ -490,7 +490,7 @@ function CustomerApp() {
         const productDetailMatch = path.match(/^\/products\/([^/]+)$/);
 
         const guestPage = path === "/products" ? (
-          <ProductsCatalogPage onNavigate={navigate} onRequireLogin={handleRequireLogin} />
+          <ProductsCatalogPage user={null} onNavigate={navigate} onRequireLogin={handleRequireLogin} />
         ) : productDetailMatch ? (
           <ProductDetailPage
             productId={decodeURIComponent(productDetailMatch[1])}
@@ -554,6 +554,7 @@ function CustomerApp() {
       />
     ) : path === "/products" ? (
       <ProductsCatalogPage
+        user={session.user}
         onNavigate={navigate}
         onRequireLogin={handleRequireLogin}
         onOpenSupport={() => setSupportOpen(true)}
