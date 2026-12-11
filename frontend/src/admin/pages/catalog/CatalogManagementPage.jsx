@@ -139,7 +139,13 @@ export default function CatalogManagementPage({
   ]);
 
   useEffect(() => {
-    loadItems();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadItems();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadItems]);
 
   useEffect(() => {
