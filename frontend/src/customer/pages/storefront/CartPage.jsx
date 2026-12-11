@@ -141,6 +141,7 @@ export default function CartPage({
     );
 
     const loadCart = useCallback(async () => {
+        await Promise.resolve();
         setLoading(true);
         setError("");
 
