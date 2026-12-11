@@ -1,11 +1,11 @@
 
 :root {
   --md-ink: #20251e;
-  --md-dark: #252d23;
+  --md-dark: #202020;
   --md-muted: #777e73;
   --md-line: #e9ece5;
-  --md-lime: #c9ed83;
-  --md-bg: #f6f7f3;
+  --md-lime: #e53945;
+  --md-bg: #f7f6f3;
 }
 
 /* =========================================
