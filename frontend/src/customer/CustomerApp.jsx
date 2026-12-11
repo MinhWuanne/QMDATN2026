@@ -216,8 +216,10 @@ function CustomerApp() {
   }, [navigate]);
 
   // Tải giỏ hàng, tự refresh access token nếu token hiện tại hết hạn.
+  const sessionAccessToken = session?.accessToken;
+
   const loadCustomerCart = useCallback(async () => {
-    if (!session?.accessToken) {
+    if (!sessionAccessToken) {
       return null;
     }
 
@@ -225,7 +227,7 @@ function CustomerApp() {
       let result;
 
       try {
-        result = await getCustomerCart(session.accessToken);
+        result = await getCustomerCart(sessionAccessToken);
       } catch (error) {
         if (error.status !== 401) {
           throw error;
@@ -253,23 +255,31 @@ function CustomerApp() {
       throw error;
     }
   }, [
-    session?.accessToken,
+    sessionAccessToken,
     handleSessionRefresh,
     handleSessionExpired,
   ]);
 
   // Tải giỏ hàng từ database sau khi Customer có phiên hợp lệ.
   useEffect(() => {
-    if (!session?.accessToken) {
-      setCart(null);
-      setCartError("");
-      setCartLoading(false);
-      return;
+    if (!sessionAccessToken) {
+      let active = true;
+      queueMicrotask(() => {
+        if (!active) return;
+        setCart(null);
+        setCartError("");
+        setCartLoading(false);
+      });
+      return () => {
+        active = false;
+      };
     }
 
     let active = true;
 
     async function loadCart() {
+      await Promise.resolve();
+      if (!active) return;
       setCartLoading(true);
       setCartError("");
 
@@ -293,7 +303,7 @@ function CustomerApp() {
     return () => {
       active = false;
     };
-  }, [session?.accessToken, loadCustomerCart]);
+  }, [sessionAccessToken, loadCustomerCart]);
 
   // Đồng bộ giỏ hàng sau Add to Cart, xóa hoặc cập nhật số lượng.
   const handleCartChange = useCallback(async () => {
@@ -365,7 +375,7 @@ function CustomerApp() {
       path.startsWith("/orders/");
 
     if (!checkingSession && !session && isProtectedPath) {
-      navigate("/login");
+      queueMicrotask(() => navigate("/login"));
     }
   }, [checkingSession, session, path, navigate]);
 
@@ -376,7 +386,7 @@ function CustomerApp() {
       session &&
       ["/login", "/register"].includes(path)
     ) {
-      navigate("/");
+      queueMicrotask(() => navigate("/"));
     }
   }, [checkingSession, session, path, navigate]);
 
@@ -387,21 +397,26 @@ function CustomerApp() {
       session &&
       path === "/account/orders"
     ) {
-      navigate("/orders");
+      queueMicrotask(() => navigate("/orders"));
     }
   }, [checkingSession, session, path, navigate]);
 
   // Guest mở trực tiếp Cart hoặc Checkout phải đăng nhập.
   useEffect(() => {
-    if (
-      !checkingSession &&
-      !session &&
-      ["/cart", "/checkout"].includes(path)
-    ) {
-      setLoginPromptOpen(true);
-    } else {
-      setLoginPromptOpen(false);
-    }
+    let active = true;
+
+    queueMicrotask(() => {
+      if (!active) return;
+      setLoginPromptOpen(
+        !checkingSession &&
+        !session &&
+        ["/cart", "/checkout"].includes(path)
+      );
+    });
+
+    return () => {
+      active = false;
+    };
   }, [checkingSession, session, path]);
 
   function handleRequireLogin() {
