@@ -101,6 +101,7 @@ function CustomerApp() {
   const [path, setPath] = useState(
     window.location.pathname.replace(/\/+$/, "") || "/"
   );
+  const [locationSearch, setLocationSearch] = useState(window.location.search);
 
   const [cart, setCart] = useState(null);
   const [cartLoading, setCartLoading] = useState(false);
@@ -121,6 +122,7 @@ function CustomerApp() {
   useEffect(() => {
     function handlePopState() {
       setPath(window.location.pathname.replace(/\/+$/, "") || "/");
+      setLocationSearch(window.location.search);
     }
 
     window.addEventListener("popstate", handlePopState);
@@ -132,13 +134,17 @@ function CustomerApp() {
 
   // Điều hướng nội bộ mà không tải lại toàn bộ trang.
   const navigate = useCallback((nextPath) => {
-    const normalizedPath = nextPath.replace(/\/+$/, "") || "/";
+    const target = new URL(nextPath, window.location.origin);
+    const normalizedPath = target.pathname.replace(/\/+$/, "") || "/";
+    const nextLocation = normalizedPath + target.search + target.hash;
+    const currentLocation = window.location.pathname + window.location.search + window.location.hash;
 
-    if (window.location.pathname !== normalizedPath) {
-      window.history.pushState({}, "", normalizedPath);
+    if (currentLocation !== nextLocation) {
+      window.history.pushState({}, "", nextLocation);
     }
 
     setPath(normalizedPath);
+    setLocationSearch(target.search);
   }, []);
 
   // Kiểm tra phiên đăng nhập khi mở ứng dụng.
@@ -490,7 +496,7 @@ function CustomerApp() {
         const productDetailMatch = path.match(/^\/products\/([^/]+)$/);
 
         const guestPage = path === "/products" ? (
-          <ProductsCatalogPage user={null} onNavigate={navigate} onRequireLogin={handleRequireLogin} />
+          <ProductsCatalogPage user={null} locationSearch={locationSearch} onNavigate={navigate} onRequireLogin={handleRequireLogin} />
         ) : productDetailMatch ? (
           <ProductDetailPage
             productId={decodeURIComponent(productDetailMatch[1])}
@@ -555,6 +561,7 @@ function CustomerApp() {
     ) : path === "/products" ? (
       <ProductsCatalogPage
         user={session.user}
+        locationSearch={locationSearch}
         onNavigate={navigate}
         onRequireLogin={handleRequireLogin}
         onOpenSupport={() => setSupportOpen(true)}
