@@ -169,6 +169,21 @@ async function validateVoucher(tx, { voucherCode, userId, subtotal }) {
         throwError("VOUCHER_INACTIVE", 409);
     }
 
+    if (voucher.audienceType === "TARGETED") {
+        const grant = await tx.voucherGrant.findFirst({
+            where: {
+                voucherId: voucher.id,
+                userId,
+                revokedAt: null,
+            },
+            select: { id: true },
+        });
+
+        if (!grant) {
+            throwError("VOUCHER_NOT_ASSIGNED_TO_MEMBER", 403);
+        }
+    }
+
     if (now < voucher.startsAt || now >= voucher.endsAt) {
         throwError("VOUCHER_OUTSIDE_VALID_PERIOD", 409);
     }
