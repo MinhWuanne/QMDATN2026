@@ -4224,3 +4224,7 @@ REUSE GUIDELINES
 .voucher-distribution-member-list small{font-size:10px;color:#777;overflow-wrap:anywhere}
 .voucher-distribution-member-list input,.voucher-distribution-options input{accent-color:#b63232}
 .voucher-distribution-member-list>small{display:block;padding:14px;color:#777}
+
+.voucher-distribution-search{display:flex;gap:8px;margin-top:8px}
+.voucher-distribution-search input{flex:1;min-width:0}
+@media(max-width:520px){.voucher-distribution-search{flex-direction:column}}
