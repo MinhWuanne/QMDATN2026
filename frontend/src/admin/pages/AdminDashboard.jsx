@@ -111,9 +111,9 @@ export default function AdminDashboard({
             navigate("/admin");
           }}
         >
-          <span className="admin-brand-mark">Q</span>
+          <span className="admin-brand-mark">LA</span>
           <span>
-            <strong>Lan Anh Sport</strong>
+            <strong>Lan Anh Sports</strong>
             <small>SPORT RETAIL ADMIN</small>
           </span>
         </a>
@@ -178,7 +178,7 @@ export default function AdminDashboard({
 
             <div>
               <span className="admin-breadcrumb">
-                QUẢN TRỊ / Lan Anh Sport
+                QUẢN TRỊ / Lan Anh Sports
               </span>
               <h1>{currentItem?.title || "Dashboard"}</h1>
             </div>
@@ -285,7 +285,7 @@ export default function AdminDashboard({
         </div>
 
         <footer className="admin-footer">
-          <span>© 2026 Lan Anh Sport</span>
+          <span>© 2026 Lan Anh Sports</span>
           <span>SPORT RETAIL MANAGEMENT SYSTEM</span>
         </footer>
       </section>
