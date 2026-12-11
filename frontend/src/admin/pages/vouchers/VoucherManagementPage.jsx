@@ -510,6 +510,11 @@ export default function VoucherManagementPage({
         </button>
       </div>
 
+      <div className="voucher-member-wallet-note">
+        <strong>Member Voucher Wallet</strong>
+        <span>Voucher đang hoạt động sẽ xuất hiện trong Ví voucher của thành viên. Hạn sử dụng, số lượt toàn hệ thống và giới hạn mỗi tài khoản được kiểm tra lại tại bước thanh toán.</span>
+      </div>
+
       {notice && (
         <div className="catalog-notice voucher-notice">
           <span>{notice}</span>
