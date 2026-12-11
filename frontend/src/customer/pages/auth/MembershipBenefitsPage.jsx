@@ -19,12 +19,37 @@ export default function MembershipBenefitsPage({ accessToken, onSessionRefresh, 
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    getMyMembership({ accessToken, onSessionRefresh, onSessionExpired })
-      .then((data) => { if (active) setMembership(data); })
-      .catch((requestError) => { if (active) setError(requestError.message || "Không thể tải quyền lợi thành viên."); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+
+    async function loadMembership() {
+      await Promise.resolve();
+      if (!active) return;
+
+      setLoading(true);
+      setError("");
+
+      try {
+        const data = await getMyMembership({
+          accessToken,
+          onSessionRefresh,
+          onSessionExpired,
+        });
+        if (active) setMembership(data);
+      } catch (requestError) {
+        if (active) {
+          setError(
+            requestError.message || "Không thể tải quyền lợi thành viên."
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadMembership();
+
+    return () => {
+      active = false;
+    };
   }, [accessToken, onSessionRefresh, onSessionExpired]);
 
   async function copyCode(code) {
