@@ -17,6 +17,7 @@ function readFilters(search = window.location.search) {
     minPrice: params.get("minPrice") || "",
     maxPrice: params.get("maxPrice") || "",
     color: params.get("color") || "",
+    variant: params.get("variant") || "",
     inStock: params.get("inStock") === "true",
     sort: params.get("sort") || "newest",
     page: Math.max(1, Number(params.get("page") || 1)),
@@ -72,6 +73,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
       brandId: filters.brandId, minPrice: filters.minPrice || undefined,
       maxPrice: filters.maxPrice || undefined,
       color: filters.color || undefined,
+      variant: filters.variant || undefined,
       inStock: filters.inStock ? true : undefined,
     })
       .then((result) => {
@@ -109,7 +111,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
   }
 
   function resetFilters() {
-    const clean = { search: "", categoryId: "", brandId: "", minPrice: "", maxPrice: "", color: "", inStock: false, sort: "newest", page: 1 };
+    const clean = { search: "", categoryId: "", brandId: "", minPrice: "", maxPrice: "", color: "", variant: "", inStock: false, sort: "newest", page: 1 };
     setDraft(clean);
     applyFilters(clean);
   }
@@ -171,6 +173,11 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
           <label className="catalog-field">
             <span>Màu sắc</span>
             <input value={draft.color} onChange={(event) => setDraft({ ...draft, color: event.target.value })} placeholder="Nhập màu sắc..." />
+          </label>
+
+          <label className="catalog-field">
+            <span>Kích cỡ / mã biến thể</span>
+            <input value={draft.variant} onChange={(event) => setDraft({ ...draft, variant: event.target.value })} placeholder="Ví dụ: M, L, SKU..." />
           </label>
 
           <div className="catalog-filter-group">
