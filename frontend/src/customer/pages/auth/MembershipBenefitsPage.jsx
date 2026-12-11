@@ -1,0 +1,82 @@
+import { useEffect, useState } from "react";
+import { getMyMembership } from "../../services/membership.service.js";
+import "./membership-benefits.css";
+
+const money = (value) => new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(Number(value || 0));
+
+export default function MembershipBenefitsPage({ accessToken, onSessionRefresh, onSessionExpired }) {
+  const [membership, setMembership] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [copiedCode, setCopiedCode] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    getMyMembership({ accessToken, onSessionRefresh, onSessionExpired })
+      .then((data) => { if (active) setMembership(data); })
+      .catch((requestError) => { if (active) setError(requestError.message || "Không thể tải quyền lợi thành viên."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [accessToken, onSessionRefresh, onSessionExpired]);
+
+  async function copyCode(code) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      window.setTimeout(() => setCopiedCode(""), 1800);
+    } catch {
+      setError("Không thể sao chép mã voucher trên trình duyệt này.");
+    }
+  }
+
+  if (loading) return <section className="membership-page"><div className="membership-loading">ĐANG TẢI QUYỀN LỢI THÀNH VIÊN...</div></section>;
+  if (error && !membership) return <section className="membership-page"><div className="membership-error" role="alert">{error}</div></section>;
+  if (!membership) return null;
+
+  return (
+    <section className="membership-page">
+      <header className="membership-page-heading">
+        <div><span>LAN ANH SPORTS / LOYALTY PROGRAM</span><h2>Quyền lợi thành viên</h2><p>Đặc quyền được tích lũy từ hành trình mua sắm của bạn.</p></div>
+        <span className="membership-live-label">MEMBER BENEFITS</span>
+      </header>
+
+      <div className={`membership-tier-card tier-${membership.currentTier?.key?.toLowerCase() || "silver"}`}>
+        <div className="membership-tier-copy">
+          <span>YOUR MEMBERSHIP LEVEL</span>
+          <h3>{membership.currentTier?.name || "Silver"}</h3>
+          <p>Hạng thành viên được xác định dựa trên chi tiêu hợp lệ từ các đơn hàng hoàn tất.</p>
+          <div className="membership-tier-progress"><span style={{ width: `${membership.progress || 0}%` }} /></div>
+          <small>{membership.isMaxTier ? "Bạn đang ở hạng cao nhất." : `Còn ${money(membership.remainingAmount)} để đạt ${membership.nextTier?.name}.`}</small>
+        </div>
+        <div className="membership-tier-stamp"><span>LA</span><strong>{membership.currentTier?.key || "SILVER"}</strong><small>SPORTS MEMBER</small></div>
+      </div>
+
+      <div className="membership-metrics">
+        <article><span>ĐIỂM TÍCH LŨY</span><strong>{Number(membership.points || 0).toLocaleString("vi-VN")}</strong><small>1 điểm / 10.000đ chi tiêu hợp lệ</small></article>
+        <article><span>TỔNG CHI TIÊU</span><strong>{money(membership.totalSpend)}</strong><small>Đã tính các khoản hoàn tiền</small></article>
+        <article><span>ĐƠN HÀNG THÀNH CÔNG</span><strong>{membership.purchaseCount || 0}</strong><small>Đơn đã hoàn tất và thanh toán</small></article>
+      </div>
+
+      <section className="membership-section">
+        <div className="membership-section-heading"><div><span>EXCLUSIVE PRIVILEGES</span><h3>Đặc quyền của bạn</h3></div></div>
+        <div className="membership-benefit-grid">
+          {(membership.benefits || []).map((benefit) => <article key={benefit.title}><span className="membership-benefit-mark">✦</span><div><strong>{benefit.title}</strong><p>{benefit.description}</p></div><small>{benefit.status === "ACTIVE" ? "ĐANG ÁP DỤNG" : "SẮP RA MẮT"}</small></article>)}
+        </div>
+      </section>
+
+      <section className="membership-section">
+        <div className="membership-section-heading"><div><span>YOUR REWARDS</span><h3>Ví voucher</h3><p>Các mã ưu đãi hiện có dành cho tài khoản của bạn.</p></div><strong>{(membership.vouchers || []).filter((voucher) => voucher.isAvailable).length} MÃ CÓ THỂ DÙNG</strong></div>
+        {error && <div className="membership-error" role="alert">{error}</div>}
+        {membership.vouchers?.length ? <div className="membership-voucher-grid">
+          {membership.vouchers.map((voucher) => <article className={`membership-voucher ${voucher.isAvailable ? "is-available" : "is-unavailable"}`} key={voucher.id}>
+            <div className="membership-voucher-value">{voucher.discountType === "PERCENTAGE" ? `${Number(voucher.discountValue)}%` : money(voucher.discountValue)}</div>
+            <div className="membership-voucher-info"><strong>{voucher.code}</strong><p>{voucher.description || "Ưu đãi dành cho thành viên"}</p><small>Đơn tối thiểu {money(voucher.minOrderAmount)} · HSD {new Date(voucher.endsAt).toLocaleDateString("vi-VN")}</small></div>
+            <button disabled={!voucher.isAvailable} onClick={() => copyCode(voucher.code)}>{copiedCode === voucher.code ? "ĐÃ SAO CHÉP" : voucher.isAvailable ? "SAO CHÉP MÃ" : "CHƯA KHẢ DỤNG"}</button>
+          </article>)}
+        </div> : <div className="membership-empty"><strong>Ví voucher đang trống</strong><p>Những ưu đãi đang diễn ra sẽ xuất hiện tại đây.</p></div>}
+      </section>
+      <p className="membership-points-policy">{membership.pointsPolicy}</p>
+    </section>
+  );
+}
