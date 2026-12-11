@@ -1,6 +1,6 @@
 
 /* =========================================================
-   QMD SPORT — PREMIUM PERFORMANCE STORE
+   LAN ANH SPORTS — PREMIUM PERFORMANCE STORE
    Complete storefront stylesheet
 ========================================================= */
 
@@ -13,10 +13,10 @@
 :root {
   --qmd-ink: #111512;
   --qmd-ink-soft: #202620;
-  --qmd-lime: #c8f31d;
-  --qmd-lime-dark: #a8d51a;
+  --qmd-lime: #e53945;
+  --qmd-lime-dark: #c32e3a;
 
-  --qmd-paper: #f4f5f1;
+  --qmd-paper: #f7f6f3;
   --qmd-white: #ffffff;
   --qmd-section: #e9ebe5;
 
