@@ -4182,3 +4182,12 @@ REUSE GUIDELINES
 @media(max-width:1200px){ .admin-dashboard-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } .admin-dashboard-charts { grid-template-columns:1fr; } }
 @media(max-width:760px){ .admin-dashboard-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-dashboard-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-dashboard-heading { align-items:flex-start; flex-direction:column; } .admin-dashboard-chart-card { padding:16px; } }
 @media(max-width:420px){ .admin-dashboard-kpis,.admin-dashboard-shortcuts { grid-template-columns:1fr; } .admin-revenue-chart { gap:7px; } }
+
+/* Membership loyalty summary in Admin member detail */
+.member-loyalty-admin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.member-loyalty-admin>div{padding:16px;background:#f6f5f1;border:1px solid #e6e3db;display:flex;flex-direction:column;gap:7px;min-width:0}
+.member-loyalty-admin span{font-size:9px;letter-spacing:.12em;color:#85837c;font-weight:700}
+.member-loyalty-admin strong{font-size:21px;letter-spacing:-.04em;color:#20211f}
+.member-loyalty-admin small{font-size:10px;color:#777;line-height:1.4}
+@media(max-width:900px){.member-loyalty-admin{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.member-loyalty-admin{grid-template-columns:1fr}}
