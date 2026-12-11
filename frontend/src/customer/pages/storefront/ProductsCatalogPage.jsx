@@ -38,9 +38,18 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
     const next = readFilters(locationSearch);
-    setFilters(next);
-    setDraft(next);
+
+    queueMicrotask(() => {
+      if (!active) return;
+      setFilters(next);
+      setDraft(next);
+    });
+
+    return () => {
+      active = false;
+    };
   }, [locationSearch]);
 
   useEffect(() => {
@@ -58,29 +67,44 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
   useEffect(() => {
     const categoryQuery = new URLSearchParams(locationSearch).get("category");
     if (!categoryQuery || !categories.length) return;
+
     const matched = categories.find((item) =>
       item.slug === categoryQuery || item.name.toLowerCase() === categoryQuery.toLowerCase()
     );
     if (!matched) return;
-    setFilters((current) => current.categoryId ? current : { ...current, categoryId: matched.id });
-    setDraft((current) => current.categoryId ? current : { ...current, categoryId: matched.id });
+
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setFilters((current) => current.categoryId ? current : { ...current, categoryId: matched.id });
+      setDraft((current) => current.categoryId ? current : { ...current, categoryId: matched.id });
+    });
+
+    return () => {
+      active = false;
+    };
   }, [locationSearch, categories]);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError("");
-    getCustomerCatalogProducts({
-      page: filters.page, limit: 12, sort: filters.sort,
-      search: filters.search, categoryId: filters.categoryId,
-      brandId: filters.brandId, minPrice: filters.minPrice || undefined,
-      maxPrice: filters.maxPrice || undefined,
-      color: filters.color || undefined,
-      variant: filters.variant || undefined,
-      inStock: filters.inStock ? true : undefined,
-    })
+
+    Promise.resolve()
+      .then(() => {
+        if (!active) return null;
+        setLoading(true);
+        setError("");
+        return getCustomerCatalogProducts({
+          page: filters.page, limit: 12, sort: filters.sort,
+          search: filters.search, categoryId: filters.categoryId,
+          brandId: filters.brandId, minPrice: filters.minPrice || undefined,
+          maxPrice: filters.maxPrice || undefined,
+          color: filters.color || undefined,
+          variant: filters.variant || undefined,
+          inStock: filters.inStock ? true : undefined,
+        });
+      })
       .then((result) => {
-        if (!active) return;
+        if (!active || !result) return;
         setProducts(result.data || []);
         setPagination(result.pagination || { page: 1, total: 0, totalPages: 0, limit: 12 });
       })
@@ -88,6 +112,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
         if (active) setError(requestError.message || "Không thể tải danh sách sản phẩm.");
       })
       .finally(() => { if (active) setLoading(false); });
+
     return () => { active = false; };
   }, [filters]);
 
@@ -221,7 +246,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
 
           {loading ? <div className="catalog-state">ĐANG TẢI BỘ SƯU TẬP...</div> : error ? <div className="catalog-state is-error">{error}</div> : products.length ? (
             <div className="catalog-product-grid">
-              {products.map((product, index) => {
+              {products.map((product) => {
                 const image = product.images?.find((item) => item.isPrimary)?.imageUrl || product.images?.[0]?.imageUrl;
                 const available = product.variants?.some((variant) => variant.inStock);
                 return (
