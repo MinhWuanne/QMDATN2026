@@ -168,10 +168,6 @@ function getExchangeVariant(item) {
   return item?.exchangeVariant || null;
 }
 
-function getReturnRequestId(request) {
-  return request?.id || "";
-}
-
 function getReturnActionDescription(request) {
   switch (request?.status) {
     case "REQUESTED":
@@ -317,6 +313,7 @@ export default function AdminChatPage({
     silent = false,
     page = 1,
   } = {}) => {
+    await Promise.resolve();
     if (!silent) setListLoading(true);
 
     try {
@@ -362,6 +359,7 @@ export default function AdminChatPage({
     { silent = false } = {}
   ) => {
     const requestId = ++messagesRequestRef.current;
+    await Promise.resolve();
 
     if (!silent) setMessagesLoading(true);
 
@@ -481,6 +479,7 @@ export default function AdminChatPage({
     { silent = false } = {}
   ) => {
     const requestId = ++returnDetailRequestRef.current;
+    await Promise.resolve();
 
     if (!returnId) {
       setSelectedReturn(null);
@@ -696,50 +695,69 @@ export default function AdminChatPage({
 
   // Load selected conversation.
   useEffect(() => {
-    if (!selectedId) {
-      setConversationData(null);
+    let active = true;
+
+    queueMicrotask(() => {
+      if (!active) return;
+
+      if (!selectedId) {
+        setConversationData(null);
+        setMessages([]);
+        setNextCursor(null);
+        return;
+      }
+
       setMessages([]);
+      setConversationData(null);
       setNextCursor(null);
-      return;
-    }
+      loadMessages(selectedId);
+    });
 
-    setMessages([]);
-    setConversationData(null);
-    setNextCursor(null);
-
-    loadMessages(selectedId);
+    return () => {
+      active = false;
+    };
   }, [selectedId, loadMessages]);
 
   // Load return requests when workspace opens or selected customer changes.
   useEffect(() => {
     if (detailView !== "request") return;
 
-    if (!activeCustomerId) {
-      returnCustomerIdRef.current = null;
-      setReturnRequests([]);
+    let active = true;
+
+    queueMicrotask(() => {
+      if (!active) return;
+
+      if (!activeCustomerId) {
+        returnCustomerIdRef.current = null;
+        setReturnRequests([]);
+        setSelectedReturnId(null);
+        setSelectedReturn(null);
+        setReturnError("");
+        setReturnListLoading(false);
+        return;
+      }
+
+      returnCustomerIdRef.current = activeCustomerId;
+
+      setReturnPage(1);
       setSelectedReturnId(null);
       setSelectedReturn(null);
       setReturnError("");
-      setReturnListLoading(false);
-      return;
-    }
+      setReturnNotice("");
 
-    returnCustomerIdRef.current = activeCustomerId;
+      // Vô hiệu hóa request chi tiết cũ.
+      returnDetailRequestRef.current += 1;
+      setReturnDetailLoading(false);
 
-    setReturnPage(1);
-    setSelectedReturnId(null);
-    setSelectedReturn(null);
-    setReturnError("");
-    setReturnNotice("");
-
-    // Vô hiệu hóa request chi tiết cũ.
-    returnDetailRequestRef.current += 1;
-    setReturnDetailLoading(false);
-
-    loadReturnRequests({
-      page: 1,
-      customerId: activeCustomerId,
+      loadReturnRequests({
+        page: 1,
+        customerId: activeCustomerId,
+      });
     });
+
+    return () => {
+      active = false;
+    };
   }, [
     detailView,
     selectedId,
@@ -784,26 +802,33 @@ export default function AdminChatPage({
   useEffect(() => {
     if (detailView !== "request" || requestType !== "PROFILE") return;
 
-    const customerId =
-      conversationData?.customer?.id ||
-      selectedConversationCustomerId(conversations, selectedId);
+    let active = true;
 
-    setProfilePage(1);
-    setSelectedProfileRequestId(null);
-    setSelectedProfileRequest(null);
+    queueMicrotask(() => {
+      if (!active) return;
 
-    profileListRequestRef.current += 1;
-    profileDetailRequestRef.current += 1;
+      setProfilePage(1);
+      setSelectedProfileRequestId(null);
+      setSelectedProfileRequest(null);
 
-    loadProfileRequests({
-      page: 1,
-      customerId,
+      profileListRequestRef.current += 1;
+      profileDetailRequestRef.current += 1;
+
+      loadProfileRequests({
+        page: 1,
+        customerId: activeCustomerId,
+      });
     });
+
+    return () => {
+      active = false;
+    };
   }, [
     detailView,
     requestType,
     selectedId,
-    conversationData?.customer?.id,
+    activeCustomerId,
+    loadProfileRequests,
   ]);
 
   async function handleSelectConversation(conversation) {
