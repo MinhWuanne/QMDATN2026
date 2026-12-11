@@ -446,6 +446,13 @@ export default function MemberManagementPage({
         </button>
       </div>
 
+      <section className="member-loyalty-policy">
+        <div><span>LOYALTY PROGRAM</span><strong>Silver</strong><small>0 – 9.999.999 ₫</small></div>
+        <div><span>MEMBERSHIP TIER</span><strong>Gold</strong><small>10.000.000 – 29.999.999 ₫</small></div>
+        <div><span>PREMIUM TIER</span><strong>Platinum</strong><small>Từ 30.000.000 ₫</small></div>
+        <div><span>POINTS POLICY</span><strong>1 điểm / 10.000 ₫</strong><small>Tính theo chi tiêu hợp lệ sau hoàn tiền</small></div>
+      </section>
+
       {/* GLOBAL ERROR */}
       {error && (
         <div className="admin-alert admin-alert-error" role="alert">
