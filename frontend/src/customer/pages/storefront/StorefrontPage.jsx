@@ -132,7 +132,7 @@ function mapCatalogProduct(product) {
 
   return {
     ...product,
-    brandName: product.brand?.name || "LAN ANH SPORT",
+    brandName: product.brand?.name || "LAN ANH SPORTS",
     categoryName: product.category?.name || "Khác",
     imageUrl: getProductImage(product),
     inStock: availableQuantity > 0,
@@ -523,7 +523,7 @@ export default function StorefrontPage({
         <span>✦</span>
         MIỄN PHÍ VẬN CHUYỂN CHO ĐƠN HÀNG TỪ 1.000.000₫
         <span className="store-announcement-separator">·</span>
-        ƯU ĐÃI ĐẶC BIỆT TẠI LAN ANH SPORT
+        ƯU ĐÃI ĐẶC BIỆT TẠI LAN ANH SPORTS
       </div>
 
       {/* HEADER */}
@@ -536,10 +536,10 @@ export default function StorefrontPage({
             onNavigate?.("/");
           }}
         >
-          <span className="store-logo-mark">Q</span>
+          <span className="store-logo-mark">LA</span>
 
           <span className="store-logo-text">
-            LAN ANH SPORT
+            LAN ANH SPORTS
             <small>PLAY YOUR GAME</small>
           </span>
         </a>
@@ -625,7 +625,7 @@ export default function StorefrontPage({
         <section className="store-hero">
           <div className="store-hero-content">
             <span className="store-eyebrow">
-              <span /> LAN ANH SPORT — PERFORMANCE & LIFESTYLE
+              <span /> LAN ANH SPORTS — PERFORMANCE & LIFESTYLE
             </span>
 
             <h1>
@@ -698,7 +698,7 @@ export default function StorefrontPage({
             <div className="store-hero-label">
               <small>PERFORMANCE COLLECTION</small>
               <strong>POWER YOUR GAME</strong>
-              <span>LAN ANH SPORT / 2026</span>
+              <span>LAN ANH SPORTS / 2026</span>
             </div>
 
             <div className="store-hero-floating-tag">
@@ -999,7 +999,7 @@ export default function StorefrontPage({
           <div className="store-section-heading">
             <div>
               <span className="store-section-eyebrow">
-                THE LAN ANH SPORT STORE
+                THE LAN ANH SPORTS STORE
               </span>
 
               <h2>Tất cả sản phẩm</h2>
@@ -1053,7 +1053,7 @@ export default function StorefrontPage({
             <div className="store-product-results-info">
               <div>
                 <span className="store-section-eyebrow">
-                  LAN ANH SPORT / COLLECTION
+                  LAN ANH SPORTS / COLLECTION
                 </span>
 
                 <h3>
@@ -1167,7 +1167,7 @@ export default function StorefrontPage({
         {/* MEMBERSHIP */}
         <section className="store-promo-banner">
           <div>
-            <span>LAN ANH SPORT MEMBERSHIP</span>
+            <span>LAN ANH SPORTS MEMBERSHIP</span>
 
             <h2>Chơi hết mình. Nhận nhiều ưu đãi.</h2>
 
@@ -1199,7 +1199,7 @@ export default function StorefrontPage({
           <div className="store-section-heading">
             <div>
               <span className="store-section-eyebrow">
-                WHY LAN ANH SPORT
+                WHY LAN ANH SPORTS
               </span>
 
               <h2>Đồng hành cùng đam mê của bạn</h2>
@@ -1244,7 +1244,7 @@ export default function StorefrontPage({
         {/* SUPPORT CTA */}
         <section className="store-support-section">
           <div>
-            <span>LAN ANH SPORT CUSTOMER CARE</span>
+            <span>LAN ANH SPORTS CUSTOMER CARE</span>
             <h2>Bạn cần chúng tôi hỗ trợ?</h2>
             <p>
               Đội ngũ Lan Anh Sport sẵn sàng hỗ trợ bạn trong quá
@@ -1286,7 +1286,7 @@ export default function StorefrontPage({
             </button>
 
             <div className="store-brand-dialog-header">
-              <span>LAN ANH SPORT / BRAND STORIES</span>
+              <span>LAN ANH SPORTS / BRAND STORIES</span>
               <span>{selectedBrand.country.toUpperCase()}</span>
             </div>
 
@@ -1362,7 +1362,7 @@ export default function StorefrontPage({
             </div>
 
             <div className="store-brand-dialog-footer">
-              <span>LAN ANH SPORT</span>
+              <span>LAN ANH SPORTS</span>
               <span>PLAY YOUR GAME.</span>
             </div>
           </section>
@@ -1381,7 +1381,7 @@ export default function StorefrontPage({
               }}
             >
               <span className="store-logo-mark">Q</span>
-              <strong>LAN ANH SPORT</strong>
+              <strong>LAN ANH SPORTS</strong>
             </a>
 
             <p>
@@ -1441,7 +1441,7 @@ export default function StorefrontPage({
 
         <div className="store-footer-bottom">
           <span>
-            © 2026 LAN ANH SPORT. ALL RIGHTS RESERVED.
+            © 2026 LAN ANH SPORTS. ALL RIGHTS RESERVED.
           </span>
 
           <span>PLAY YOUR GAME.</span>
