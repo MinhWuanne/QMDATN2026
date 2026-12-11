@@ -240,7 +240,7 @@ REUSE GUIDELINES
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #b7f34a;
+  background: #e53945;
   color: #171717;
   font-size: 23px;
   font-weight: 900;
@@ -269,7 +269,7 @@ REUSE GUIDELINES
 
 .admin-login-heading>span,
 .admin-dashboard-eyebrow {
-  color: #718b35;
+  color: #c32e3a;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .15em;
@@ -315,8 +315,8 @@ REUSE GUIDELINES
 }
 
 .admin-login-form input:focus {
-  border-color: #8eae42;
-  box-shadow: 0 0 0 3px rgba(183, 243, 74, .18);
+  border-color: #c32e3a;
+  box-shadow: 0 0 0 3px rgba(229, 57, 69, .14);
 }
 
 .admin-password-field {
@@ -327,8 +327,8 @@ REUSE GUIDELINES
 }
 
 .admin-password-field:focus-within {
-  border-color: #8eae42;
-  box-shadow: 0 0 0 3px rgba(183, 243, 74, .18);
+  border-color: #c32e3a;
+  box-shadow: 0 0 0 3px rgba(229, 57, 69, .14);
 }
 
 .admin-password-field input {
@@ -340,7 +340,7 @@ REUSE GUIDELINES
   padding: 10px;
   border: 0;
   background: transparent;
-  color: #718b35;
+  color: #c32e3a;
   font-size: 10px;
   font-weight: 800;
   cursor: pointer;
@@ -443,7 +443,7 @@ REUSE GUIDELINES
 }
 
 .admin-welcome-card>span {
-  color: #718b35;
+  color: #c32e3a;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .14em;
@@ -512,7 +512,7 @@ REUSE GUIDELINES
   display: grid;
   place-items: center;
   border-radius: 11px;
-  background: #b7f34a;
+  background: #e53945;
   color: #171717;
   font-size: 22px;
   font-weight: 900;
@@ -578,7 +578,7 @@ REUSE GUIDELINES
 }
 
 .admin-nav-item.active {
-  background: #b7f34a;
+  background: #e53945;
   color: #171717;
   font-weight: 800;
 }
@@ -617,7 +617,7 @@ REUSE GUIDELINES
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #b7f34a;
+  background: #e53945;
   color: #171717;
   font-weight: 900;
 }
@@ -734,7 +734,7 @@ REUSE GUIDELINES
 }
 
 .admin-eyebrow {
-  color: #718b35;
+  color: #c32e3a;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .15em;
@@ -769,7 +769,7 @@ REUSE GUIDELINES
 
 .admin-overview-card>span,
 .admin-coming-soon>span {
-  color: #718b35;
+  color: #c32e3a;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: .13em;
@@ -808,8 +808,8 @@ REUSE GUIDELINES
 }
 
 .admin-overview-primary {
-  background: #b7f34a;
-  border-color: #b7f34a;
+  background: #e53945;
+  border-color: #e53945;
 }
 
 .admin-overview-primary>span {
@@ -966,7 +966,7 @@ REUSE GUIDELINES
 
 .catalog-primary-button {
   color: #171717;
-  background: #b7f34a;
+  background: #e53945;
 }
 
 .catalog-primary-button:hover {
