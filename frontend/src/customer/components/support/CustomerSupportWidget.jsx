@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
     getMemberChatMessages,
@@ -74,24 +74,6 @@ export default function CustomerSupportWidget({
     useEffect(() => {
         chatTokenRef.current = accessToken;
     }, [accessToken]);
-
-    useEffect(() => {
-        if (!isOpen || !user || !accessToken) return;
-
-        loadChatMessages();
-    }, [isOpen, user?.id, accessToken]);
-
-    useEffect(() => {
-        if (!isOpen || !user || !accessToken) return;
-
-        if (supportTab === "RETURN") {
-            loadReturnData();
-        }
-
-        if (supportTab === "PROFILE") {
-            loadProfileRequests();
-        }
-    }, [isOpen, supportTab, user?.id, accessToken]);
 
     useEffect(() => {
         let cancelled = false;
@@ -196,7 +178,7 @@ export default function CustomerSupportWidget({
         }).format(date);
     }
 
-    async function refreshChatSession() {
+    const refreshChatSession = useCallback(async () => {
         if (!onSessionRefresh) {
             throw new Error("Không thể làm mới phiên đăng nhập.");
         }
@@ -208,14 +190,15 @@ export default function CustomerSupportWidget({
         }
 
         return session;
-    }
+    }, [onSessionRefresh]);
 
     function handleChatClick() {
         onOpenChange?.(!isOpen);
     }
 
-    async function loadChatMessages() {
+    const loadChatMessages = useCallback(async () => {
         if (!chatTokenRef.current) return;
+        await Promise.resolve();
 
         setChatLoading(true);
         setChatError("");
@@ -238,7 +221,7 @@ export default function CustomerSupportWidget({
         } finally {
             setChatLoading(false);
         }
-    }
+    }, [refreshChatSession, onSessionExpired]);
 
     async function handleSendChat(event) {
         event.preventDefault();
@@ -366,8 +349,9 @@ export default function CustomerSupportWidget({
         setReturnNotice("");
     }
 
-    async function loadReturnData() {
-        if (!user || !accessToken) return;
+    const loadReturnData = useCallback(async () => {
+        await Promise.resolve();
+        if (!user?.id || !accessToken) return;
 
         setReturnLoading(true);
         setReturnError("");
@@ -397,7 +381,7 @@ export default function CustomerSupportWidget({
         } finally {
             setReturnLoading(false);
         }
-    }
+    }, [user?.id, accessToken, refreshChatSession, onSessionExpired]);
 
 
     async function handleCreateReturnRequest(event) {
@@ -490,8 +474,9 @@ export default function CustomerSupportWidget({
         }
     }
 
-    async function loadProfileRequests() {
-        if (!user || !accessToken) return;
+    const loadProfileRequests = useCallback(async () => {
+        await Promise.resolve();
+        if (!user?.id || !accessToken) return;
 
         setProfileLoading(true);
         setProfileError("");
@@ -513,7 +498,29 @@ export default function CustomerSupportWidget({
         } finally {
             setProfileLoading(false);
         }
-    }
+    }, [user?.id, accessToken, refreshChatSession, onSessionExpired]);
+
+    useEffect(() => {
+        if (!isOpen || !user?.id || !accessToken) return;
+        loadChatMessages();
+    }, [isOpen, user?.id, accessToken, loadChatMessages]);
+
+    useEffect(() => {
+        if (!isOpen || !user?.id || !accessToken) return;
+
+        if (supportTab === "RETURN") {
+            loadReturnData();
+        } else if (supportTab === "PROFILE") {
+            loadProfileRequests();
+        }
+    }, [
+        isOpen,
+        supportTab,
+        user?.id,
+        accessToken,
+        loadReturnData,
+        loadProfileRequests,
+    ]);
 
     async function handleCreateProfileRequest(event) {
         event.preventDefault();
