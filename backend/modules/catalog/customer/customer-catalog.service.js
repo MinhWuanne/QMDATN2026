@@ -101,6 +101,7 @@ function buildPublicProductWhere(filters = {}) {
                 { name: { contains: filters.search, mode: "insensitive" } },
                 { description: { contains: filters.search, mode: "insensitive" } },
                 { slug: { contains: filters.search, mode: "insensitive" } },
+                { brand: { is: { name: { contains: filters.search, mode: "insensitive" } } } },
             ],
         }];
     }

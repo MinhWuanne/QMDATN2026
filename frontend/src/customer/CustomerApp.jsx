@@ -58,14 +58,14 @@ function LoginRequiredDialog({ onLogin, onClose }) {
           ×
         </button>
 
-        <div className="customer-login-prompt-icon">Q</div>
+        <div className="customer-login-prompt-icon">LA</div>
 
         <h2 id="customer-login-prompt-title">
           Đăng nhập để tiếp tục
         </h2>
 
         <p>
-          Vui lòng đăng nhập tài khoản Lan Anh Sport để sử dụng giỏ hàng và
+          Vui lòng đăng nhập tài khoản Lan Anh Sports để sử dụng giỏ hàng và
           tiếp tục mua sắm.
         </p>
 

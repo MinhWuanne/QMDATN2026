@@ -35,8 +35,8 @@ a {
   align-items: center;
   justify-content: center;
   background:
-    radial-gradient(circle at 12% 15%, rgba(198, 243, 106, 0.18), transparent 28%),
-    radial-gradient(circle at 90% 85%, rgba(198, 243, 106, 0.13), transparent 25%),
+    radial-gradient(circle at 12% 15%, rgba(229, 57, 69, 0.12), transparent 28%),
+    radial-gradient(circle at 90% 85%, rgba(229, 57, 69, 0.08), transparent 25%),
     #f5f6f2;
 }
 
@@ -60,7 +60,7 @@ a {
   align-items: center;
   justify-content: center;
   border-radius: 13px;
-  background: #c6f36a;
+  background: #e53945;
   color: #171717;
   font-size: 25px;
   font-weight: 950;
@@ -156,7 +156,7 @@ a {
 }
 
 .auth-field input:focus {
-  border-color: #a8d94d;
+  border-color: #c32e3a;
   background: #fff;
   box-shadow: 0 0 0 3px rgba(198, 243, 106, 0.2);
 }
@@ -185,7 +185,7 @@ a {
 }
 
 .auth-toggle:hover {
-  color: #5d8120;
+  color: #c32e3a;
 }
 
 .auth-inline-link {
@@ -198,13 +198,13 @@ a {
 
 .auth-inline-link a,
 .auth-footer a {
-  color: #638b22;
+  color: #c32e3a;
   transition: color 0.2s;
 }
 
 .auth-inline-link a:hover,
 .auth-footer a:hover {
-  color: #3f6110;
+  color: #9f1d28;
   text-decoration: underline;
 }
 
@@ -219,7 +219,7 @@ a {
   gap: 12px;
   border: 0;
   border-radius: 10px;
-  background: #c6f36a;
+  background: #e53945;
   color: #171717;
   font-size: 12px;
   font-weight: 950;
@@ -235,8 +235,8 @@ a {
 
 .auth-submit:hover:not(:disabled) {
   transform: translateY(-2px);
-  background: #b8eb50;
-  box-shadow: 0 8px 20px rgba(130, 175, 45, 0.2);
+  background: #d92f3b;
+  box-shadow: 0 8px 20px rgba(229, 57, 69, 0.16);
 }
 
 .auth-submit:disabled {
@@ -275,7 +275,12 @@ a {
 }
 
 .auth-footer a {
-  font-weight: 850;
+  display: inline-block;
+  margin-left: 4px;
+  color: #c32e3a;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .auth-bottom {

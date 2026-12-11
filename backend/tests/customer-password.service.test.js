@@ -133,6 +133,24 @@ test("Rejects incorrect current password without changing password or sessions",
     }
 });
 
+test("Rejects reusing the current password", async () => {
+    let user;
+    try {
+        user = await createTestUser();
+        await assert.rejects(
+            () => changeCustomerPassword(user.id, {
+                currentPassword: "OldPassword123",
+                newPassword: "OldPassword123",
+            }),
+            (error) => error.message === "PASSWORD_SAME_AS_CURRENT"
+        );
+        const unchanged = await prisma.user.findUnique({ where: { id: user.id } });
+        assert.equal(await verifyPassword(unchanged.passwordHash, "OldPassword123"), true);
+    } finally {
+        if (user) await cleanupUser(user.id);
+    }
+});
+
 test("Admin cannot use Customer change password service", async () => {
     const admin = await prisma.user.findFirst({
         where: { role: "ADMIN" },

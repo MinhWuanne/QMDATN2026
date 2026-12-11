@@ -30,7 +30,7 @@ export default function ChangePasswordForm({
     }
 
     if (currentPassword === newPassword) {
-      setError("Mật khẩu mới phải khác mật khẩu hiện tại.");
+      setError("Mật khẩu mới không được trùng với mật khẩu hiện tại.");
       return;
     }
 

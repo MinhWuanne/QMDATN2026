@@ -2,11 +2,11 @@ import { useState } from "react";
 
 export function Brand() {
   return (
-    <a className="auth-brand" href="/" aria-label="Lan Anh Sport">
-      <span className="auth-brand-mark">Q</span>
+    <a className="auth-brand" href="/" aria-label="Lan Anh Sports">
+      <span className="auth-brand-mark">LA</span>
       <span className="auth-brand-name">
-        LAN ANH SPORT
-        <small>BADMINTON STORE</small>
+        LAN ANH SPORTS
+        <small>SPORTS RETAIL</small>
       </span>
     </a>
   );

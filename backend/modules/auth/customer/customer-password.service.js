@@ -39,6 +39,15 @@ async function changeCustomerPassword(userId, {
     throw new Error("CURRENT_PASSWORD_INVALID");
   }
 
+  const isNewPasswordSameAsCurrent = await verifyPassword(
+    user.passwordHash,
+    newPassword
+  );
+
+  if (isNewPasswordSameAsCurrent) {
+    throw new Error("PASSWORD_SAME_AS_CURRENT");
+  }
+
   const newPasswordHash = await hashPassword(newPassword);
   const now = new Date();
 

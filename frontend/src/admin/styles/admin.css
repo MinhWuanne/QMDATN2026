@@ -240,7 +240,7 @@ REUSE GUIDELINES
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #b7f34a;
+  background: #e53945;
   color: #171717;
   font-size: 23px;
   font-weight: 900;
@@ -269,7 +269,7 @@ REUSE GUIDELINES
 
 .admin-login-heading>span,
 .admin-dashboard-eyebrow {
-  color: #718b35;
+  color: #c32e3a;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .15em;
@@ -315,8 +315,8 @@ REUSE GUIDELINES
 }
 
 .admin-login-form input:focus {
-  border-color: #8eae42;
-  box-shadow: 0 0 0 3px rgba(183, 243, 74, .18);
+  border-color: #c32e3a;
+  box-shadow: 0 0 0 3px rgba(229, 57, 69, .14);
 }
 
 .admin-password-field {
@@ -327,8 +327,8 @@ REUSE GUIDELINES
 }
 
 .admin-password-field:focus-within {
-  border-color: #8eae42;
-  box-shadow: 0 0 0 3px rgba(183, 243, 74, .18);
+  border-color: #c32e3a;
+  box-shadow: 0 0 0 3px rgba(229, 57, 69, .14);
 }
 
 .admin-password-field input {
@@ -340,7 +340,7 @@ REUSE GUIDELINES
   padding: 10px;
   border: 0;
   background: transparent;
-  color: #718b35;
+  color: #c32e3a;
   font-size: 10px;
   font-weight: 800;
   cursor: pointer;
@@ -443,7 +443,7 @@ REUSE GUIDELINES
 }
 
 .admin-welcome-card>span {
-  color: #718b35;
+  color: #c32e3a;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .14em;
@@ -512,7 +512,7 @@ REUSE GUIDELINES
   display: grid;
   place-items: center;
   border-radius: 11px;
-  background: #b7f34a;
+  background: #e53945;
   color: #171717;
   font-size: 22px;
   font-weight: 900;
@@ -578,7 +578,7 @@ REUSE GUIDELINES
 }
 
 .admin-nav-item.active {
-  background: #b7f34a;
+  background: #e53945;
   color: #171717;
   font-weight: 800;
 }
@@ -617,7 +617,7 @@ REUSE GUIDELINES
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #b7f34a;
+  background: #e53945;
   color: #171717;
   font-weight: 900;
 }
@@ -734,7 +734,7 @@ REUSE GUIDELINES
 }
 
 .admin-eyebrow {
-  color: #718b35;
+  color: #c32e3a;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .15em;
@@ -769,7 +769,7 @@ REUSE GUIDELINES
 
 .admin-overview-card>span,
 .admin-coming-soon>span {
-  color: #718b35;
+  color: #c32e3a;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: .13em;
@@ -808,8 +808,8 @@ REUSE GUIDELINES
 }
 
 .admin-overview-primary {
-  background: #b7f34a;
-  border-color: #b7f34a;
+  background: #e53945;
+  border-color: #e53945;
 }
 
 .admin-overview-primary>span {
@@ -966,7 +966,7 @@ REUSE GUIDELINES
 
 .catalog-primary-button {
   color: #171717;
-  background: #b7f34a;
+  background: #e53945;
 }
 
 .catalog-primary-button:hover {
@@ -4144,3 +4144,41 @@ REUSE GUIDELINES
         flex-direction: column;
     }
 }
+
+
+/* LAN ANH SPORTS — business overview */
+.admin-dashboard-overview { display: grid; gap: 24px; }
+.admin-dashboard-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:20px; }
+.admin-dashboard-heading h2 { margin:12px 0 8px; color:#202020; font-size:clamp(25px,3vw,34px); letter-spacing:-.045em; }
+.admin-dashboard-heading p { margin:0; color:#737373; font-size:13px; }
+.admin-dashboard-refresh { padding:10px 15px; border:1px solid #dedede; background:#fff; color:#292929; cursor:pointer; font-size:12px; font-weight:700; }
+.admin-dashboard-loading { padding:26px; color:#666; border:1px solid #e5e5e5; background:#fff; }
+.admin-dashboard-kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; }
+.admin-dashboard-kpis article { min-width:0; padding:19px 17px; background:#fff; border:1px solid #e7e7e4; border-top:2px solid #252525; }
+.admin-dashboard-kpis article.is-warning { border-top-color:#e53945; }
+.admin-dashboard-kpis article span { display:block; color:#777; font-size:9px; font-weight:800; letter-spacing:.08em; }
+.admin-dashboard-kpis article strong { display:block; margin:13px 0 7px; color:#202020; font-size:clamp(19px,2vw,25px); letter-spacing:-.04em; overflow-wrap:anywhere; }
+.admin-dashboard-kpis article small { color:#8b8b8b; font-size:10px; line-height:1.5; }
+.admin-dashboard-charts { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:16px; }
+.admin-dashboard-chart-card { min-width:0; padding:22px; background:#fff; border:1px solid #e7e7e4; }
+.admin-dashboard-chart-card header { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.admin-dashboard-chart-card header span { color:#a0a0a0; font-size:9px; font-weight:800; letter-spacing:.12em; }
+.admin-dashboard-chart-card h3 { margin:7px 0 0; color:#202020; font-size:16px; letter-spacing:-.02em; }
+.admin-dashboard-chart-card header>small { color:#8a8a8a; font-size:10px; }
+.admin-revenue-chart { height:230px; display:flex; align-items:stretch; gap:12px; padding-top:25px; }
+.admin-revenue-column { min-width:0; flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.admin-revenue-column strong { color:#707070; font-size:10px; white-space:nowrap; }
+.admin-revenue-bar-track { flex:1; width:min(100%,38px); display:flex; align-items:flex-end; overflow:hidden; background:#f1f1ef; }
+.admin-revenue-bar-track span { display:block; width:100%; background:#e53945; min-height:3px; }
+.admin-revenue-column small { color:#777; font-size:10px; white-space:nowrap; }
+.admin-order-status-chart { display:grid; gap:16px; padding-top:24px; }
+.admin-status-chart-row>div:first-child { display:flex; justify-content:space-between; gap:10px; margin-bottom:7px; color:#626262; font-size:10px; text-transform:capitalize; }
+.admin-status-chart-row strong { color:#202020; font-size:11px; }
+.admin-status-chart-track { height:7px; overflow:hidden; background:#f0f0ee; }
+.admin-status-chart-track span { display:block; height:100%; background:#e53945; }
+.admin-dashboard-shortcuts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.admin-dashboard-shortcuts button { min-height:48px; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 15px; border:1px solid #e2e2df; background:#fff; color:#292929; font-size:11px; font-weight:700; cursor:pointer; text-align:left; }
+.admin-dashboard-shortcuts button:hover,.admin-dashboard-refresh:hover { border-color:#e53945; color:#c32e3a; }
+@media(max-width:1200px){ .admin-dashboard-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } .admin-dashboard-charts { grid-template-columns:1fr; } }
+@media(max-width:760px){ .admin-dashboard-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-dashboard-shortcuts { grid-template-columns:repeat(2,minmax(0,1fr)); } .admin-dashboard-heading { align-items:flex-start; flex-direction:column; } .admin-dashboard-chart-card { padding:16px; } }
+@media(max-width:420px){ .admin-dashboard-kpis,.admin-dashboard-shortcuts { grid-template-columns:1fr; } .admin-revenue-chart { gap:7px; } }
