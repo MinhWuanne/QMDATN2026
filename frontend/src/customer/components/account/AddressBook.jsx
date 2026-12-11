@@ -540,7 +540,13 @@ export default function AddressBook({
   }, [requestContext]);
 
   useEffect(() => {
-    loadAddresses();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadAddresses();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadAddresses]);
 
   function openCreateForm() {
