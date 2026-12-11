@@ -305,6 +305,7 @@ export default function VoucherManagementPage({
   }, [pagination.page, filters]);
 
   const loadVouchers = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -418,7 +419,7 @@ export default function VoucherManagementPage({
     try {
       const payload = toPayload(form, isCreate, hasUsage);
 
-      const result = await request(
+      await request(
         isCreate ? "" : `/${selectedVoucher.id}`,
         {
           method: isCreate ? "POST" : "PATCH",
