@@ -217,7 +217,13 @@ export default function InventoryManagementPage({
   ]);
 
   useEffect(() => {
-    loadInventory();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadInventory();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadInventory]);
 
   // =========================
@@ -465,10 +471,16 @@ export default function InventoryManagementPage({
   ]);
 
   useEffect(() => {
-    if (historyOpen && historyInventory?.variantId) {
-      loadMovements();
-    }
-  }, [historyOpen, historyInventory?.variantId, loadMovements]);
+    if (!historyOpen || !historyVariantId) return;
+
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadMovements();
+    });
+    return () => {
+      active = false;
+    };
+  }, [historyOpen, historyVariantId, loadMovements]);
 
   function openHistory(item) {
     setHistoryInventory(item);
