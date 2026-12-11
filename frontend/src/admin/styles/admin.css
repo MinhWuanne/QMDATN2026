@@ -4191,3 +4191,10 @@ REUSE GUIDELINES
 .member-loyalty-admin small{font-size:10px;color:#777;line-height:1.4}
 @media(max-width:900px){.member-loyalty-admin{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.member-loyalty-admin{grid-template-columns:1fr}}
+
+.member-loyalty-voucher-list{margin-top:14px;border-top:1px solid #e6e3db;padding-top:13px;display:grid;gap:8px}
+.member-loyalty-voucher-list>strong{font-size:11px;margin-bottom:3px}
+.member-loyalty-voucher-list>div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 12px;background:#faf9f6;border:1px solid #eceae4}
+.member-loyalty-voucher-list code{font-size:11px;font-weight:800;color:#9a332b}
+.member-loyalty-voucher-list span,.member-loyalty-voucher-list small{font-size:10px;color:#777}
+@media(max-width:600px){.member-loyalty-voucher-list>div{grid-template-columns:1fr 1fr}.member-loyalty-voucher-list small{grid-column:1/-1}}
