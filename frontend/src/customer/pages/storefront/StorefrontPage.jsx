@@ -263,7 +263,6 @@ export default function StorefrontPage({
   cartCount = 0,
   onNavigate,
   onRequireLogin,
-  onAddToCart,
   onOpenSupport,
 }) {
   const [products, setProducts] = useState([]);
@@ -467,42 +466,12 @@ export default function StorefrontPage({
     });
   }, [products, activeCategory, search]);
 
-  const brands = useMemo(() => {
-    const uniqueBrands = new Map();
-
-    products.forEach((product) => {
-      const name = product.brand?.name;
-
-      if (name) {
-        uniqueBrands.set(name, product.brand);
-      }
-    });
-
-    return [...uniqueBrands.values()];
-  }, [products]);
-
   // =========================================
   // HANDLERS
   // =========================================
 
-  function handleBrandProducts(brandName) {
-    setSelectedBrand(null);
-    setActiveCategory("Tất cả");
-    setSearch(brandName);
-
-    requestAnimationFrame(() => {
-      document
-        .querySelector(".store-products-section")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }
-
   function handleProductClick(product) {
     onNavigate?.(`/products/${product.id}`);
-  }
-
-  function handleAddToCart(product) {
-    onAddToCart?.(product);
   }
 
   function handleCategoryClick(categoryName) {
