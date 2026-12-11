@@ -56,6 +56,7 @@ export default function MyOrdersPage({
 
   const loadOrders = useCallback(
     async (page = 1, selectedStatus = status) => {
+      await Promise.resolve();
       setLoading(true);
       setError("");
 
