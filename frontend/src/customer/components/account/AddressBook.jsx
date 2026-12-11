@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   getMyAddresses,
   createMyAddress,
@@ -55,7 +55,6 @@ function SearchableAddressSelect({
   value,
   options,
   placeholder,
-  searchPlaceholder,
   disabled,
   onChange,
 }) {
@@ -517,13 +516,17 @@ export default function AddressBook({
   const [editingAddress, setEditingAddress] = useState(null);
   const [deletingAddress, setDeletingAddress] = useState(null);
 
-  const requestContext = {
-    accessToken,
-    onSessionRefresh,
-    onSessionExpired,
-  };
+  const requestContext = useMemo(
+    () => ({
+      accessToken,
+      onSessionRefresh,
+      onSessionExpired,
+    }),
+    [accessToken, onSessionRefresh, onSessionExpired]
+  );
 
   const loadAddresses = useCallback(async () => {
+    await Promise.resolve();
     setError("");
 
     try {
@@ -534,7 +537,7 @@ export default function AddressBook({
     } finally {
       setInitialLoading(false);
     }
-  }, [accessToken, onSessionRefresh, onSessionExpired]);
+  }, [requestContext]);
 
   useEffect(() => {
     loadAddresses();
