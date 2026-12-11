@@ -67,6 +67,7 @@ export default function AdminDashboard({
   const [overview, setOverview] = useState(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [overviewError, setOverviewError] = useState("");
+  const [overviewReload, setOverviewReload] = useState(0);
 
   useEffect(() => {
     function handlePopState() {
@@ -120,7 +121,7 @@ export default function AdminDashboard({
     }
     loadOverview();
     return () => { cancelled = true; };
-  }, [currentPath, accessToken, onSessionUpdate]);
+  }, [currentPath, accessToken, onSessionUpdate, overviewReload]);
 
   function navigate(path) {
     if (path === currentPath) {
@@ -246,7 +247,7 @@ export default function AdminDashboard({
             <section className="admin-dashboard-overview">
               <div className="admin-dashboard-heading">
                 <div><span className="admin-eyebrow">LAN ANH SPORTS / BUSINESS INTELLIGENCE</span><h2>Xin chào, {user?.fullName || "Quản trị viên"}.</h2><p>Tổng quan kinh doanh từ dữ liệu hệ thống.</p></div>
-              <button className="admin-dashboard-refresh" type="button" onClick={() => setCurrentPath("/admin")}>Cập nhật</button>
+              <button className="admin-dashboard-refresh" type="button" onClick={() => setOverviewReload(value => value + 1)}>Cập nhật</button>
               </div>
               {overviewError && <div className="admin-alert admin-alert-error" role="alert">{overviewError}</div>}
               {overviewLoading && !overview && <div className="admin-dashboard-loading" role="status">Đang tải số liệu…</div>}
