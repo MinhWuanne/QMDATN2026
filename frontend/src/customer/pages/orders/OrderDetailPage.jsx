@@ -82,7 +82,13 @@ export default function OrderDetailPage({
   ]);
 
   useEffect(() => {
-    loadOrder();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOrder();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadOrder]);
 
   async function handleContinuePayment() {
