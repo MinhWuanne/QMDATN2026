@@ -690,7 +690,13 @@ export default function AdminChatPage({
 
   // Load conversation list when filters change.
   useEffect(() => {
-    loadConversations({ page: 1 });
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadConversations({ page: 1 });
+    });
+    return () => {
+      active = false;
+    };
   }, [loadConversations]);
 
   // Load selected conversation.
@@ -769,7 +775,13 @@ export default function AdminChatPage({
   useEffect(() => {
     if (detailView !== "request" || !selectedReturnId) return;
 
-    loadReturnDetail(selectedReturnId);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadReturnDetail(selectedReturnId);
+    });
+    return () => {
+      active = false;
+    };
   }, [detailView, selectedReturnId, loadReturnDetail]);
 
   // Refresh conversation list and selected messages periodically.
