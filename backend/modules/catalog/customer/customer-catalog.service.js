@@ -67,6 +67,19 @@ function buildPublicProductWhere(filters = {}) {
             },
         });
     }
+    if (filters.variant) {
+        and.push({
+            variants: {
+                some: {
+                    isActive: true,
+                    OR: [
+                        { name: { contains: filters.variant, mode: "insensitive" } },
+                        { sku: { contains: filters.variant, mode: "insensitive" } },
+                    ],
+                },
+            },
+        });
+    }
     if (filters.inStock === true) {
         and.push({
             variants: {
