@@ -49,7 +49,6 @@ function getErrorMessage(data) {
     IMAGE_TOO_LARGE: "Ảnh vượt quá dung lượng cho phép (5MB).",
     INVALID_IMAGE_TYPE: "Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.",
     IMAGE_UPLOAD_INVALID: "File ảnh không hợp lệ.",
-    INVALID_IMAGE_TYPE: "Định dạng ảnh không được hỗ trợ.",
     INTERNAL_SERVER_ERROR: "Máy chủ gặp lỗi. Vui lòng thử lại.",
   };
 
