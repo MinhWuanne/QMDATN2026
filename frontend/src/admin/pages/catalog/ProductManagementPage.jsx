@@ -290,6 +290,7 @@ export default function ProductManagementPage({
   const [variantSaving, setVariantSaving] = useState(false);
 
   const loadOptions = useCallback(async () => {
+    await Promise.resolve();
     try {
       const [categoryResult, brandResult] = await Promise.all([
         catalogRequest(
@@ -318,6 +319,7 @@ export default function ProductManagementPage({
   }, [accessToken, onSessionUpdate, onSessionExpired]);
 
   const loadProducts = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
