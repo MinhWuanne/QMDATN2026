@@ -54,6 +54,19 @@ function buildPublicProductWhere(filters = {}) {
             ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
         };
     }
+    if (filters.color) {
+        and.push({
+            variants: {
+                some: {
+                    isActive: true,
+                    attributes: {
+                        path: ["color"],
+                        string_contains: filters.color,
+                    },
+                },
+            },
+        });
+    }
     if (filters.inStock === true) {
         and.push({
             variants: {
