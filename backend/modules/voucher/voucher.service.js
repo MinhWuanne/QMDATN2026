@@ -486,11 +486,17 @@ async function distributeVoucher(id, input, adminId) {
         if (recipients.length === 0) throw new Error("VOUCHER_DISTRIBUTION_EMPTY");
         if (recipients.length > 10000) throw new Error("VOUCHER_DISTRIBUTION_TOO_LARGE");
 
-        const criteria = input.mode === "TIER"
+        const rawCriteria = input.mode === "TIER"
             ? { tiers: input.tiers }
             : input.mode === "GROUP"
                 ? input.filters || {}
                 : { memberIds: recipients.map((member) => member.id) };
+        const criteria = Object.fromEntries(
+            Object.entries(rawCriteria).map(([key, value]) => [
+                key,
+                value instanceof Date ? value.toISOString() : value,
+            ])
+        );
         const userIds = recipients.map((member) => member.id);
         const grantedAt = new Date();
 
