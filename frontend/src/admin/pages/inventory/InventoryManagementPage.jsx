@@ -168,6 +168,7 @@ export default function InventoryManagementPage({
   // =========================
 
   const loadInventory = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -397,8 +398,11 @@ export default function InventoryManagementPage({
   // LỊCH SỬ TỒN KHO
   // =========================
 
+  const historyVariantId = historyInventory?.variantId;
+
   const loadMovements = useCallback(async () => {
-    if (!historyInventory?.variantId) return;
+    if (!historyVariantId) return;
+    await Promise.resolve();
 
     setHistoryLoading(true);
     setHistoryError("");
@@ -406,7 +410,7 @@ export default function InventoryManagementPage({
     try {
       const [detailResult, movementResult] = await Promise.all([
         inventoryService.getByVariantId(
-          historyInventory.variantId,
+          historyVariantId,
           accessToken,
           onSessionUpdate
         ),
@@ -452,7 +456,7 @@ export default function InventoryManagementPage({
     }
   }, [
     accessToken,
-    historyInventory?.variantId,
+    historyVariantId,
     movementPagination.page,
     movementPagination.limit,
     movementType,
