@@ -38,6 +38,7 @@ function buildPublicProductWhere(filters = {}) {
         where.OR = [{ brandId: null }, { brand: { isActive: true } }];
     }
     const and = [];
+    const variantWhere = { isActive: true };
     if (filters.search) {
         and.push({
             OR: [
@@ -55,41 +56,21 @@ function buildPublicProductWhere(filters = {}) {
         };
     }
     if (filters.color) {
-        and.push({
-            variants: {
-                some: {
-                    isActive: true,
-                    attributes: {
-                        path: ["color"],
-                        string_contains: filters.color,
-                    },
-                },
-            },
-        });
+        variantWhere.attributes = {
+            path: ["color"],
+            string_contains: filters.color,
+        };
     }
     if (filters.variant) {
-        and.push({
-            variants: {
-                some: {
-                    isActive: true,
-                    OR: [
-                        { name: { contains: filters.variant, mode: "insensitive" } },
-                        { sku: { contains: filters.variant, mode: "insensitive" } },
-                    ],
-                },
-            },
-        });
+        variantWhere.OR = [
+            { name: { contains: filters.variant, mode: "insensitive" } },
+            { sku: { contains: filters.variant, mode: "insensitive" } },
+        ];
     }
     if (filters.inStock === true) {
-        and.push({
-            variants: {
-                some: {
-                    isActive: true,
-                    inventory: { is: { quantityOnHand: { gt: 0 } } },
-                },
-            },
-        });
+        variantWhere.inventory = { is: { quantityOnHand: { gt: 0 } } };
     }
+    where.variants = { some: variantWhere };
     if (filters.featured !== undefined) where.isFeatured = filters.featured;
     if (and.length) where.AND = and;
     return where;
