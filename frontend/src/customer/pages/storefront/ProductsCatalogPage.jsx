@@ -22,7 +22,7 @@ function readFilters() {
   };
 }
 
-export default function ProductsCatalogPage({ onNavigate, onRequireLogin, onOpenSupport }) {
+export default function ProductsCatalogPage({ user, onNavigate, onRequireLogin, onOpenSupport }) {
   const [filters, setFilters] = useState(readFilters);
   const [draft, setDraft] = useState(readFilters);
   const [products, setProducts] = useState([]);
@@ -37,8 +37,20 @@ export default function ProductsCatalogPage({ onNavigate, onRequireLogin, onOpen
     Promise.all([getCustomerCatalogCategories(), getCustomerCatalogBrands()])
       .then(([categoryResult, brandResult]) => {
         if (!active) return;
-        setCategories(categoryResult.data || []);
+        const nextCategories = categoryResult.data || [];
+        setCategories(nextCategories);
         setBrands(brandResult.data || []);
+        const categoryQuery = new URLSearchParams(window.location.search).get("category");
+        if (categoryQuery && !filters.categoryId) {
+          const matched = nextCategories.find((item) =>
+            item.slug === categoryQuery || item.name.toLowerCase() === categoryQuery.toLowerCase()
+          );
+          if (matched) {
+            const nextFilters = { ...filters, categoryId: matched.id };
+            setDraft(nextFilters);
+            setFilters(nextFilters);
+          }
+        }
       })
       .catch(() => {});
     return () => { active = false; };
@@ -108,7 +120,7 @@ export default function ProductsCatalogPage({ onNavigate, onRequireLogin, onOpen
           <button onClick={() => onNavigate?.("/")}>Trang chủ</button>
           <button className="is-current" onClick={() => onNavigate?.("/products")}>Sản phẩm</button>
           <button onClick={() => onNavigate?.("/cart")}>Giỏ hàng</button>
-          <button onClick={() => onRequireLogin?.()}>Tài khoản</button>
+          <button onClick={() => user ? onNavigate?.("/account") : onRequireLogin?.()}>Tài khoản</button>
         </nav>
       </header>
 
