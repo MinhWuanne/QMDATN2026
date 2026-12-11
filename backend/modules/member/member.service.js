@@ -396,7 +396,7 @@ async function getMemberById(id) {
 
         purchaseStats: {
             purchaseCount: orderAggregate._count._all,
-            totalSpend: orderAggregate._sum.totalAmount?.toFixed(2) ?? "0.00",
+            totalSpend: membership.totalSpend,
             totalItemsPurchased: itemAggregate._sum.quantity ?? 0,
         },
 
