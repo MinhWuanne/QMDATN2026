@@ -43,7 +43,7 @@ function MemberIdentity({ user }) {
       </div>
 
       <div>
-        <span>THÀNH VIÊN LAN ANH SPORT</span>
+        <span>THÀNH VIÊN LAN ANH SPORTS</span>
         <h3>{getMemberName(user)}</h3>
         <small>Customer account</small>
       </div>
@@ -79,7 +79,7 @@ function MemberFooter() {
         LAN ANH <span>SPORT</span>
       </strong>
       <p>YOUR GAME. YOUR STYLE. YOUR EXPERIENCE.</p>
-      <small>© LAN ANH SPORT MEMBER CENTER</small>
+      <small>© LAN ANH SPORTS MEMBER CENTER</small>
     </footer>
   );
 }
@@ -201,7 +201,7 @@ export default function Dashboard({
         <header className="member-topbar">
           <div>
             <span className="member-topbar-eyebrow">
-              LAN ANH SPORT / MEMBER CENTER
+              LAN ANH SPORTS / MEMBER CENTER
             </span>
             <h2>{currentSection?.label || "Tổng quan"}</h2>
           </div>
