@@ -136,6 +136,7 @@ const voucherCountInclude = {
         select: {
             usages: true,
             orders: true,
+            grants: true,
         },
     },
 };
@@ -188,6 +189,7 @@ async function listVouchers(query = {}) {
             ...data,
             usageCount: _count.usages,
             orderCount: _count.orders,
+            recipientCount: _count.grants,
         };
     });
 
@@ -216,6 +218,7 @@ async function getVoucherById(id) {
                 select: {
                     usages: true,
                     orders: true,
+                    grants: true,
                 },
             },
         },
@@ -231,6 +234,7 @@ async function getVoucherById(id) {
         ...data,
         usageCount: _count.usages,
         orderCount: _count.orders,
+        recipientCount: _count.grants,
     };
 }
 
@@ -251,6 +255,7 @@ async function createVoucher(input) {
         startsAt: input.startsAt,
         endsAt: input.endsAt,
         isActive: input.isActive ?? true,
+        audienceType: input.audienceType ?? "PUBLIC",
     };
 
     validateCompleteVoucher(data);
