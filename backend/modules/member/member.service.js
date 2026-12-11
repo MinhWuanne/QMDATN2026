@@ -448,7 +448,7 @@ function membershipForSpend(spend) {
 async function getMemberVoucherWallet(userId) {
     const now = new Date();
     const vouchers = await prisma.voucher.findMany({
-        where: { isActive: true, endsAt: { gte: now } },
+        where: { isActive: true },
         orderBy: [{ endsAt: "asc" }, { createdAt: "desc" }],
         include: {
             _count: { select: { usages: true } },
@@ -465,6 +465,15 @@ async function getMemberVoucherWallet(userId) {
         const memberLimitReached = usedByMember >= voucher.perUserLimit;
         const isInPeriod = voucher.startsAt <= now && voucher.endsAt >= now;
         const available = isInPeriod && !globalLimitReached && !memberLimitReached;
+        const status = voucher.endsAt < now
+            ? "EXPIRED"
+            : memberLimitReached
+                ? "USED"
+                : globalLimitReached
+                    ? "UNAVAILABLE"
+                    : voucher.startsAt > now
+                        ? "UPCOMING"
+                        : "AVAILABLE";
         return {
             id: voucher.id,
             code: voucher.code,
@@ -477,7 +486,7 @@ async function getMemberVoucherWallet(userId) {
             endsAt: voucher.endsAt,
             usageCount: usedByMember,
             perUserLimit: voucher.perUserLimit,
-            status: available ? "AVAILABLE" : (usedByMember > 0 ? "USED_OR_LIMITED" : "UPCOMING_OR_UNAVAILABLE"),
+            status,
             isAvailable: available,
         };
     });
