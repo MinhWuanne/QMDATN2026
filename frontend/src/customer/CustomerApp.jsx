@@ -100,6 +100,7 @@ function CustomerApp() {
   const [path, setPath] = useState(
     window.location.pathname.replace(/\/+$/, "") || "/"
   );
+  const [locationSearch, setLocationSearch] = useState(window.location.search);
 
   const [cart, setCart] = useState(null);
   const [cartLoading, setCartLoading] = useState(false);
@@ -120,6 +121,7 @@ function CustomerApp() {
   useEffect(() => {
     function handlePopState() {
       setPath(window.location.pathname.replace(/\/+$/, "") || "/");
+      setLocationSearch(window.location.search);
     }
 
     window.addEventListener("popstate", handlePopState);
@@ -131,13 +133,17 @@ function CustomerApp() {
 
   // Điều hướng nội bộ mà không tải lại toàn bộ trang.
   const navigate = useCallback((nextPath) => {
-    const normalizedPath = nextPath.replace(/\/+$/, "") || "/";
+    const nextUrl = new URL(nextPath, window.location.origin);
+    const normalizedPath = nextUrl.pathname.replace(/\/+$/, "") || "/";
+    const nextSearch = nextUrl.search;
+    const nextLocation = normalizedPath + nextSearch;
 
-    if (window.location.pathname !== normalizedPath) {
-      window.history.pushState({}, "", normalizedPath);
+    if (window.location.pathname + window.location.search !== nextLocation) {
+      window.history.pushState({}, "", nextLocation);
     }
 
     setPath(normalizedPath);
+    setLocationSearch(nextSearch);
   }, []);
 
   // Kiểm tra phiên đăng nhập khi mở ứng dụng.
@@ -500,6 +506,8 @@ function CustomerApp() {
           <StorefrontPage
             user={null}
             cartCount={0}
+            path={path}
+            locationSearch={locationSearch}
             onNavigate={navigate}
             onRequireLogin={handleRequireLogin}
             onAddToCart={handleRequireLogin}
@@ -589,6 +597,8 @@ function CustomerApp() {
       <StorefrontPage
         user={session.user}
         cartCount={cartCount}
+        path={path}
+        locationSearch={locationSearch}
         cartLoading={cartLoading}
         cartError={cartError}
         onNavigate={navigate}
