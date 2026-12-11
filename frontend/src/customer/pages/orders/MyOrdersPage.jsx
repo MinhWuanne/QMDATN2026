@@ -89,7 +89,13 @@ export default function MyOrdersPage({
   );
 
   useEffect(() => {
-    loadOrders(1, status);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOrders(1, status);
+    });
+    return () => {
+      active = false;
+    };
   }, [loadOrders, status]);
 
   return (
