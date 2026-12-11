@@ -8,8 +8,8 @@ import "./products-catalog.css";
 
 const money = (value) => new Intl.NumberFormat("vi-VN").format(Number(value || 0)) + " ₫";
 
-function readFilters() {
-  const params = new URLSearchParams(window.location.search);
+function readFilters(search = window.location.search) {
+  const params = new URLSearchParams(search);
   return {
     search: params.get("search") || "",
     categoryId: params.get("categoryId") || "",
@@ -22,15 +22,21 @@ function readFilters() {
   };
 }
 
-export default function ProductsCatalogPage({ user, onNavigate, onRequireLogin, onOpenSupport }) {
-  const [filters, setFilters] = useState(readFilters);
-  const [draft, setDraft] = useState(readFilters);
+export default function ProductsCatalogPage({ user, locationSearch = "", onNavigate, onRequireLogin, onOpenSupport }) {
+  const [filters, setFilters] = useState(() => readFilters(locationSearch));
+  const [draft, setDraft] = useState(() => readFilters(locationSearch));
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, total: 0, totalPages: 0, limit: 12 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const next = readFilters(locationSearch);
+    setFilters(next);
+    setDraft(next);
+  }, [locationSearch]);
 
   useEffect(() => {
     let active = true;
@@ -40,7 +46,7 @@ export default function ProductsCatalogPage({ user, onNavigate, onRequireLogin, 
         const nextCategories = categoryResult.data || [];
         setCategories(nextCategories);
         setBrands(brandResult.data || []);
-        const categoryQuery = new URLSearchParams(window.location.search).get("category");
+        const categoryQuery = new URLSearchParams(locationSearch).get("category");
         if (categoryQuery && !filters.categoryId) {
           const matched = nextCategories.find((item) =>
             item.slug === categoryQuery || item.name.toLowerCase() === categoryQuery.toLowerCase()
@@ -54,7 +60,7 @@ export default function ProductsCatalogPage({ user, onNavigate, onRequireLogin, 
       })
       .catch(() => {});
     return () => { active = false; };
-  }, []);
+  }, [locationSearch, filters.categoryId]);
 
   useEffect(() => {
     let active = true;
