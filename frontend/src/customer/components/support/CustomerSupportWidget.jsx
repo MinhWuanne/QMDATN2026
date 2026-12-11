@@ -508,11 +508,20 @@ export default function CustomerSupportWidget({
     useEffect(() => {
         if (!isOpen || !user?.id || !accessToken) return;
 
-        if (supportTab === "RETURN") {
-            loadReturnData();
-        } else if (supportTab === "PROFILE") {
-            loadProfileRequests();
-        }
+        let active = true;
+        queueMicrotask(() => {
+            if (!active) return;
+
+            if (supportTab === "RETURN") {
+                loadReturnData();
+            } else if (supportTab === "PROFILE") {
+                loadProfileRequests();
+            }
+        });
+
+        return () => {
+            active = false;
+        };
     }, [
         isOpen,
         supportTab,
