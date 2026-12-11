@@ -970,6 +970,18 @@ export default function MemberManagementPage({
                       <small>{selectedMember.membership?.nextTier?.name ? "Còn thiếu để lên " + selectedMember.membership.nextTier.name : "Đã đạt hạng cao nhất"}</small>
                     </div>
                   </div>
+                  {(selectedMember.membership?.vouchers || []).length > 0 && (
+                    <div className="member-loyalty-voucher-list">
+                      <strong>Voucher đang có trong hệ thống</strong>
+                      {selectedMember.membership.vouchers.map((voucher) => (
+                        <div key={voucher.id}>
+                          <code>{voucher.code}</code>
+                          <span>{voucher.isAvailable ? "Có thể sử dụng" : "Không khả dụng"}</span>
+                          <small>Hạn dùng: {formatDate(voucher.endsAt)}</small>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
 
                 {/* RECENT ORDERS */}
