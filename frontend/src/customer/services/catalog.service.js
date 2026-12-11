@@ -14,10 +14,10 @@ async function catalogRequest(path) {
 
 export function getCustomerCatalogProducts({
   page = 1, limit = 12, sort = "newest", search, categoryId, brandId,
-  minPrice, maxPrice, inStock, featured,
+  minPrice, maxPrice, color, inStock, featured,
 } = {}) {
   const params = new URLSearchParams({ page: String(page), limit: String(limit), sort });
-  for (const [key, value] of Object.entries({ search, categoryId, brandId, minPrice, maxPrice, inStock, featured })) {
+  for (const [key, value] of Object.entries({ search, categoryId, brandId, minPrice, maxPrice, color, inStock, featured })) {
     if (value !== undefined && value !== null && value !== "") params.set(key, String(value));
   }
   return catalogRequest(`/products?${params.toString()}`);
