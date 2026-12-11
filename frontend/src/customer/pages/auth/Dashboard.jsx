@@ -6,6 +6,7 @@ import "./dashboard.css";
 import CustomerOverview from "../../components/account/CustomerOverview.jsx";
 import CustomerProfile from "../../components/account/CustomerProfile.jsx";
 import AddressBook from "../../components/account/AddressBook.jsx";
+import MembershipBenefitsPage from "./MembershipBenefitsPage.jsx";
 
 import MyOrdersPage from "../orders/MyOrdersPage.jsx";
 import OrderDetailPage from "../orders/OrderDetailPage.jsx";
@@ -23,6 +24,12 @@ const navigation = [
     id: "addresses",
     label: "Sổ địa chỉ",
     icon: "⌖",
+    enabled: true,
+  },
+  {
+    id: "membership",
+    label: "Hạng thành viên & Voucher",
+    icon: "✦",
     enabled: true,
   },
 ];
@@ -260,6 +267,14 @@ export default function Dashboard({
 
               {activeSection === "addresses" && (
                 <AddressBook
+                  accessToken={accessToken}
+                  onSessionRefresh={onSessionRefresh}
+                  onSessionExpired={onSessionExpired}
+                />
+              )}
+
+              {activeSection === "membership" && (
+                <MembershipBenefitsPage
                   accessToken={accessToken}
                   onSessionRefresh={onSessionRefresh}
                   onSessionExpired={onSessionExpired}
