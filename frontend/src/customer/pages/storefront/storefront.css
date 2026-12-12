@@ -4033,3 +4033,328 @@
     width: 100%;
   }
 }
+
+
+/* =========================================================
+   FULL STOREFRONT — HYBRID SPORT EDITORIAL / PREMIUM MINIMAL
+========================================================= */
+.store-announcement {
+  background: #e53945;
+  color: #fff;
+}
+.store-header {
+  background: rgba(248, 248, 245, .96);
+  border-bottom-color: rgba(17, 21, 18, .12);
+}
+.store-logo-mark {
+  background: #151b18;
+  color: #fff;
+}
+.store-main-nav button::after {
+  background: #e53945;
+}
+.store-hero {
+  min-height: clamp(560px, 48vw, 690px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, .96fr);
+  gap: clamp(28px, 5vw, 76px);
+  padding: clamp(38px, 6.2vw, 96px) var(--qmd-page-padding);
+}
+.store-hero-visual {
+  min-height: clamp(390px, 39vw, 540px);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .22);
+}
+.store-hero h1 {
+  font-size: clamp(76px, 9vw, 132px);
+  letter-spacing: -.055em;
+}
+.store-hero h1 span {
+  color: #e53945;
+}
+.store-eyebrow > span {
+  background: #e53945;
+}
+.store-primary-button {
+  border-color: #e53945;
+  background: #e53945;
+  color: #fff;
+}
+.store-primary-button:hover {
+  border-color: #fff;
+  background: #fff;
+  color: #151b18;
+}
+.store-benefits {
+  box-shadow: 0 12px 32px rgba(17, 21, 18, .035);
+}
+.store-benefits article > span {
+  background: #fbe8e9;
+  color: #c32e3a;
+}
+.store-passion-section,
+.store-categories-section,
+.store-sports-section,
+.store-trust-section {
+  padding-top: var(--qmd-section-space);
+  padding-bottom: var(--qmd-section-space);
+}
+.store-passion-section {
+  background: #f0f1ed;
+}
+.store-passion-card,
+.store-category-card,
+.store-sport-card {
+  border-radius: 2px;
+}
+.store-passion-card {
+  box-shadow: 0 18px 42px rgba(17, 21, 18, .09);
+}
+.store-category-card {
+  min-height: 250px;
+}
+.store-category-card img,
+.store-passion-card img,
+.store-sport-card img {
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1), filter .35s ease;
+}
+.store-category-card:hover img,
+.store-sport-card:hover img {
+  transform: scale(1.055);
+}
+.store-products-section {
+  padding-top: var(--qmd-section-space);
+  padding-bottom: var(--qmd-section-space);
+  scroll-margin-top: 96px;
+}
+.store-featured-section {
+  background: #fff;
+}
+.store-all-products-section {
+  background: #f0f1ed;
+}
+.store-section-heading h2,
+.store-passion-heading h2,
+.store-brands-heading h2,
+.store-trust-section h2 {
+  color: #151b18;
+  letter-spacing: -.045em;
+}
+.store-section-heading > div > p,
+.store-passion-heading p {
+  max-width: 610px;
+}
+.store-product-grid {
+  gap: 18px;
+}
+.store-product-card {
+  border-radius: 2px;
+  overflow: hidden;
+}
+.store-product-visual {
+  background: #f0f1ed;
+}
+.store-product-info {
+  padding: 18px;
+}
+.store-product-price {
+  color: #bd2935;
+}
+.store-add-cart-button {
+  border-radius: 2px;
+}
+.store-brands-section {
+  background:
+    radial-gradient(circle at 88% 10%, rgba(229, 57, 69, .12), transparent 30%),
+    #151b18;
+}
+.store-brand-card {
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(229, 57, 69, .16), transparent 43%),
+    #202923;
+}
+.store-brand-card:hover {
+  border-color: #e53945;
+}
+.store-brand-card-action {
+  color: #ff9299;
+}
+.store-promo-banner {
+  background: #e53945;
+  color: #fff;
+}
+.store-promo-banner button {
+  border-color: #fff;
+  background: #fff;
+  color: #151b18;
+}
+.store-promo-banner button:hover {
+  border-color: #151b18;
+  background: #151b18;
+  color: #fff;
+}
+.store-trust-section {
+  background: #fff;
+}
+.store-trust-grid article {
+  border-top-color: #e53945;
+}
+.store-support-section {
+  background: #151b18;
+  color: #fff;
+}
+.store-support-section button {
+  border-color: #e53945;
+  background: #e53945;
+  color: #fff;
+}
+.store-footer {
+  background: #101512;
+}
+.store-footer .store-logo-mark {
+  background: #e53945;
+  color: #fff;
+}
+.store-footer-bottom {
+  border-top-color: rgba(255, 255, 255, .14);
+}
+.store-brand-dialog-header {
+  background: #151b18;
+}
+.store-brand-dialog-content h2 {
+  color: #151b18;
+}
+.store-brand-dialog-tagline,
+.store-brand-channel-link {
+  color: #bd2935;
+}
+.store-brand-close:hover {
+  background: #e53945;
+  color: #fff;
+}
+.store-product-card:focus-within,
+.store-category-card:focus-visible,
+.store-sport-card:focus-visible {
+  outline: 3px solid #e53945;
+  outline-offset: 3px;
+}
+@media (max-width: 1100px) {
+  .store-header {
+    gap: 16px;
+  }
+  .store-main-nav {
+    gap: 14px;
+  }
+  .store-main-nav button {
+    font-size: 10px;
+  }
+}
+@media (max-width: 900px) {
+  .store-hero {
+    grid-template-columns: 1fr;
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+  .store-hero-content {
+    max-width: 760px;
+  }
+  .store-hero-visual {
+    min-height: 430px;
+  }
+  .store-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .store-benefits article:nth-child(2) {
+    border-right: 0;
+  }
+  .store-benefits article:nth-child(n + 3) {
+    border-top: 1px solid #eceee8;
+  }
+}
+@media (max-width: 700px) {
+  .store-header {
+    position: relative;
+    grid-template-columns: 1fr auto;
+    min-height: 70px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .store-main-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: 22px;
+    width: calc(100vw - 36px);
+    height: auto;
+    overflow-x: auto;
+    padding: 0 0 8px;
+    scrollbar-width: thin;
+  }
+  .store-main-nav button {
+    height: 38px;
+    flex: 0 0 auto;
+  }
+  .store-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .store-cart-button > span:not(.store-cart-count),
+  .store-account-button > span:not(.store-account-avatar) {
+    display: none;
+  }
+  .store-logo-text {
+    font-size: 19px;
+  }
+  .store-hero {
+    min-height: 0;
+    gap: 30px;
+    padding: 48px 20px;
+  }
+  .store-hero h1 {
+    font-size: clamp(70px, 18vw, 104px);
+  }
+  .store-hero-visual {
+    min-height: 360px;
+  }
+  .store-hero-stats {
+    gap: 20px;
+  }
+  .store-hero-stats strong {
+    font-size: 24px;
+  }
+  .store-benefits {
+    padding: 0 12px;
+  }
+  .store-benefits article {
+    gap: 10px;
+    padding: 17px 10px;
+  }
+}
+@media (max-width: 560px) {
+  .store-announcement {
+    font-size: 8px;
+    letter-spacing: .07em;
+  }
+  .store-hero-visual {
+    min-height: 310px;
+  }
+  .store-hero-label {
+    left: 14px;
+    bottom: 14px;
+    padding: 13px 14px;
+  }
+  .store-hero-floating-tag {
+    top: 13px;
+    right: 13px;
+    font-size: 8px;
+  }
+  .store-benefits article > span {
+    width: 32px;
+    height: 32px;
+  }
+  .store-benefits article strong {
+    font-size: 11px;
+  }
+  .store-benefits article small {
+    font-size: 9px;
+  }
+}
