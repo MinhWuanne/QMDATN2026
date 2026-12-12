@@ -316,7 +316,9 @@ export default function StorefrontPage({
   const [activeCategory, setActiveCategory] = useState("Tất cả");
 
   const [search, setSearch] = useState("");
-  const [selectedBrand, setSelectedBrand] = useState(null);
+  const [selectedBrand, setSelectedBrand] = useState("");
+  const [selectedPrice, setSelectedPrice] = useState("all");
+  const [sortOrder, setSortOrder] = useState("newest");
   // =========================================
   // LOAD CATALOG
   // =========================================
@@ -448,23 +450,44 @@ export default function StorefrontPage({
   // FILTER PRODUCTS
   // =========================================
 
+  const brandOptions = useMemo(
+    () => [...new Set(products.map((product) => product.brandName).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "vi")),
+    [products]
+  );
+
   const filteredProducts = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    return products.filter((product) => {
+    const filtered = products.filter((product) => {
+      const price = Number(product.price || 0);
       const matchesCategory =
         activeCategory === "Tất cả" ||
         product.categoryName === activeCategory;
-
+      const matchesBrand =
+        !selectedBrand || product.brandName === selectedBrand;
+      const matchesPrice =
+        selectedPrice === "all" ||
+        (selectedPrice === "under500" && price < 500000) ||
+        (selectedPrice === "500to1m" && price >= 500000 && price < 1000000) ||
+        (selectedPrice === "1to2m" && price >= 1000000 && price < 2000000) ||
+        (selectedPrice === "over2m" && price >= 2000000);
       const matchesSearch =
         !keyword ||
         product.name?.toLowerCase().includes(keyword) ||
         product.brandName.toLowerCase().includes(keyword) ||
         product.categoryName.toLowerCase().includes(keyword);
 
-      return matchesCategory && matchesSearch;
+      return matchesCategory && matchesBrand && matchesPrice && matchesSearch;
     });
-  }, [products, activeCategory, search]);
+
+    return filtered.sort((a, b) => {
+      if (sortOrder === "price-asc") return Number(a.price || 0) - Number(b.price || 0);
+      if (sortOrder === "price-desc") return Number(b.price || 0) - Number(a.price || 0);
+      if (sortOrder === "name") return String(a.name || "").localeCompare(String(b.name || ""), "vi");
+      return 0;
+    });
+  }, [products, activeCategory, search, selectedBrand, selectedPrice, sortOrder]);
 
   // =========================================
   // HANDLERS
@@ -488,6 +511,9 @@ export default function StorefrontPage({
   function handleResetFilters() {
     setSearch("");
     setActiveCategory("Tất cả");
+    setSelectedBrand("");
+    setSelectedPrice("all");
+    setSortOrder("newest");
   }
 
   function handleSearchFocus() {
@@ -1017,42 +1043,72 @@ export default function StorefrontPage({
             </div>
 
             <span className="store-product-result-count">
-              {String(filteredProducts.length).padStart(2, "0")} ITEMS
+              {String(filteredProducts.length).padStart(2, "0")} / {String(products.length).padStart(2, "0")} ITEMS
             </span>
           </div>
 
-          <div className="store-product-toolbar">
-            <div className="store-category-filters">
-              {categories.map((category) => (
-                <button
-                  type="button"
-                  key={category.id ?? category.name}
-                  className={
-                    activeCategory === category.name
-                      ? "active"
-                      : ""
-                  }
-                  onClick={() =>
-                    setActiveCategory(category.name)
-                  }
-                >
-                  {category.name}
-                </button>
-              ))}
+          <div className="store-catalog-controls">
+            <div className="store-catalog-topline">
+              <div className="store-category-filters" aria-label="Lọc theo danh mục">
+                {categories.map((category) => (
+                  <button
+                    type="button"
+                    key={category.id ?? category.name}
+                    className={activeCategory === category.name ? "active" : ""}
+                    aria-pressed={activeCategory === category.name}
+                    onClick={() => setActiveCategory(category.name)}
+                  >
+                    {category.name}
+                  </button>
+                ))}
+              </div>
+
+              <label className="store-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  className="store-search-input"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Tìm sản phẩm, thương hiệu..."
+                  aria-label="Tìm sản phẩm"
+                />
+              </label>
             </div>
 
-            <label className="store-search">
-              <span>⌕</span>
+            <div className="store-filter-row">
+              <label className="store-filter-field">
+                <span>THƯƠNG HIỆU</span>
+                <select value={selectedBrand} onChange={(event) => setSelectedBrand(event.target.value)}>
+                  <option value="">Tất cả thương hiệu</option>
+                  {brandOptions.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
+                </select>
+              </label>
 
-              <input
-                className="store-search-input"
-                value={search}
-                onChange={(event) =>
-                  setSearch(event.target.value)
-                }
-                placeholder="Tìm sản phẩm, thương hiệu..."
-              />
-            </label>
+              <label className="store-filter-field">
+                <span>KHOẢNG GIÁ</span>
+                <select value={selectedPrice} onChange={(event) => setSelectedPrice(event.target.value)}>
+                  <option value="all">Tất cả mức giá</option>
+                  <option value="under500">Dưới 500.000₫</option>
+                  <option value="500to1m">500.000₫ – 1.000.000₫</option>
+                  <option value="1to2m">1.000.000₫ – 2.000.000₫</option>
+                  <option value="over2m">Từ 2.000.000₫</option>
+                </select>
+              </label>
+
+              <label className="store-filter-field store-sort-field">
+                <span>SẮP XẾP</span>
+                <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+                  <option value="newest">Mới cập nhật</option>
+                  <option value="price-asc">Giá: thấp đến cao</option>
+                  <option value="price-desc">Giá: cao đến thấp</option>
+                  <option value="name">Tên sản phẩm A–Z</option>
+                </select>
+              </label>
+
+              <button type="button" className="store-filter-reset" onClick={handleResetFilters}>
+                ĐẶT LẠI BỘ LỌC ↺
+              </button>
+            </div>
           </div>
 
           <div className="store-product-results">
