@@ -1232,7 +1232,7 @@ export default function VoucherManagementPage({
         <div className="catalog-modal-overlay" onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeDistribution();
         }}>
-          <section className="catalog-modal" role="dialog" aria-modal="true" aria-labelledby="voucher-distribution-title">
+          <section className="catalog-modal voucher-distribution-modal" role="dialog" aria-modal="true" aria-labelledby="voucher-distribution-title">
             <div className="catalog-modal-header">
               <div>
                 <span className="catalog-eyebrow">MEMBER REWARDS</span>
