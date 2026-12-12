@@ -497,15 +497,22 @@ export default function StorefrontPage({
     onNavigate?.(`/products/${product.id}`);
   }
 
-  function handleCategoryClick(categoryName) {
-    setActiveCategory(categoryName);
-
+  function scrollToProductList() {
     document
-      .querySelector(".store-products-section")
+      .querySelector(".store-all-products-section")
       ?.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
+  }
+
+  function handleCategoryClick(categoryName) {
+    setSearch("");
+    setSelectedBrand("");
+    setSelectedPrice("all");
+    setSortOrder("newest");
+    setActiveCategory(categoryName);
+    scrollToProductList();
   }
 
   function handleResetFilters() {
@@ -517,31 +524,30 @@ export default function StorefrontPage({
   }
 
   function handleSearchFocus() {
-    document
-      .querySelector(".store-products-section")
-      ?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+    scrollToProductList();
   }
 
   function handleSportClick(sport) {
-    if (!sport.keywords.length) {
-      onNavigate?.("/products");
-      return;
-    }
-
-    const matchedCategory = categories.find((category) =>
-      sport.keywords.some((keyword) =>
-        category.name.toLowerCase().includes(keyword)
-      )
+    const keywords = (sport.keywords || []).map((keyword) =>
+      String(keyword).toLocaleLowerCase("vi")
     );
+
+    const matchedCategory = categories.find((category) => {
+      const categoryName = String(category.name || "").toLocaleLowerCase("vi");
+      return keywords.some((keyword) => categoryName.includes(keyword));
+    });
 
     if (matchedCategory) {
       handleCategoryClick(matchedCategory.name);
-    } else {
-      onNavigate?.("/products");
+      return;
     }
+
+    setActiveCategory("Tất cả");
+    setSelectedBrand("");
+    setSelectedPrice("all");
+    setSortOrder("newest");
+    setSearch(keywords[0] || "");
+    scrollToProductList();
   }
 
   // =========================================
@@ -795,7 +801,7 @@ export default function StorefrontPage({
               type="button"
               className="store-passion-card passion-badminton"
               onClick={() =>
-                onNavigate?.("/products?category=Vợt cầu lông")
+                handleSportClick({ keywords: ["cầu lông", "vợt cầu lông"] })
               }
             >
               <img
@@ -817,7 +823,7 @@ export default function StorefrontPage({
             <button
               type="button"
               className="store-passion-card passion-pickleball"
-              onClick={() => onNavigate?.("/products")}
+              onClick={() => handleSportClick({ keywords: ["pickleball"] })}
             >
               <img
                 src="https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=1200&q=85"
@@ -838,7 +844,7 @@ export default function StorefrontPage({
             <button
               type="button"
               className="store-passion-card passion-apparel"
-              onClick={() => onNavigate?.("/products")}
+              onClick={() => handleSportClick({ keywords: ["trang phục", "phụ kiện", "áo", "quần"] })}
             >
               <img
                 src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85"
