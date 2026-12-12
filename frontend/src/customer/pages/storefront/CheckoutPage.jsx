@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { getCustomerCart } from "../../services/cart.service.js";
 import { getMyAddresses } from "../../services/address.service.js";
+import { getMyMembership } from "../../services/membership.service.js";
 import {
   createMemberOrder,
   createMemberBuyNowOrder,
@@ -97,6 +98,9 @@ export default function CheckoutPage({
   const [voucherResult, setVoucherResult] = useState(null);
   const [voucherError, setVoucherError] = useState("");
   const [voucherSuccess, setVoucherSuccess] = useState("");
+  const [ownedVouchers, setOwnedVouchers] = useState([]);
+  const [voucherSearch, setVoucherSearch] = useState("");
+  const [selectedVoucherId, setSelectedVoucherId] = useState("");
 
   const [customerNote, setCustomerNote] = useState("");
   const [loading, setLoading] = useState(true);
@@ -141,6 +145,17 @@ export default function CheckoutPage({
     ];
   }, [isBuyNow, buyNowItem, selectedItems]);
 
+  const filteredOwnedVouchers = useMemo(() => {
+    const keyword = voucherSearch.trim().toLocaleLowerCase("vi");
+    if (!keyword) return ownedVouchers;
+
+    return ownedVouchers.filter((voucher) =>
+      `${voucher.description || ""} ${voucher.code || ""}`
+        .toLocaleLowerCase("vi")
+        .includes(keyword)
+    );
+  }, [ownedVouchers, voucherSearch]);
+
   const subtotal = checkoutItems.reduce(
     (total, item) => total + Number(item.lineTotal || 0),
     0
@@ -172,6 +187,7 @@ export default function CheckoutPage({
       setVoucherResult(null);
       setVoucherError("");
       setVoucherSuccess("");
+      setSelectedVoucherId("");
     });
 
     return () => {
@@ -201,12 +217,19 @@ export default function CheckoutPage({
     setError("");
 
     try {
-      const [cartResult, addressResult] = await Promise.all([
+      const [cartResult, addressResult, membershipResult] = await Promise.all([
         isBuyNow
           ? Promise.resolve(null)
           : getCustomerCart(accessToken),
         getMyAddresses(requestContext),
+        getMyMembership(requestContext).catch(() => null),
       ]);
+
+      setOwnedVouchers(
+        Array.isArray(membershipResult?.vouchers)
+          ? membershipResult.vouchers
+          : []
+      );
 
       const nextAddresses = Array.isArray(addressResult)
         ? addressResult
@@ -255,15 +278,16 @@ export default function CheckoutPage({
 
   function handleVoucherCodeChange(event) {
     setVoucherCode(event.target.value);
+    setSelectedVoucherId("");
     setVoucherResult(null);
     setVoucherError("");
     setVoucherSuccess("");
   }
 
-  async function handleApplyVoucher() {
+  async function handleApplyVoucher(codeValue = voucherCode) {
     if (voucherApplying || submitting) return;
 
-    const code = voucherCode.trim().toUpperCase();
+    const code = codeValue.trim().toUpperCase();
 
     if (!code) {
       setVoucherResult(null);
@@ -303,10 +327,17 @@ export default function CheckoutPage({
         throw new Error("Mã giảm giá không hợp lệ.");
       }
 
-      setVoucherCode(result.code || code);
+      const appliedCode = result.code || code;
+      setVoucherCode(appliedCode);
+      setSelectedVoucherId(
+        ownedVouchers.find(
+          (voucher) => voucher.code?.toUpperCase() === appliedCode.toUpperCase()
+        )?.id || ""
+      );
       setVoucherResult(result);
       setVoucherSuccess("Áp dụng mã giảm giá thành công.");
     } catch (applyError) {
+      setSelectedVoucherId("");
       setVoucherResult(null);
       setVoucherError(getVoucherErrorMessage(applyError));
     } finally {
@@ -314,6 +345,24 @@ export default function CheckoutPage({
     }
   }
 
+
+  async function handleOwnedVoucherToggle(voucher, checked) {
+    if (voucherApplying || submitting) return;
+
+    if (!checked) {
+      if (selectedVoucherId !== voucher.id) return;
+      setSelectedVoucherId("");
+      setVoucherCode("");
+      setVoucherResult(null);
+      setVoucherError("");
+      setVoucherSuccess("");
+      return;
+    }
+
+    setSelectedVoucherId(voucher.id);
+    setVoucherCode(voucher.code);
+    await handleApplyVoucher(voucher.code);
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -717,8 +766,79 @@ export default function CheckoutPage({
                     </div>
                   </div>
 
+                  <div className="checkout-voucher-wallet">
+                    <div className="checkout-voucher-wallet__heading">
+                      <label htmlFor="checkout-voucher-search">Voucher của bạn</label>
+                      <span>{ownedVouchers.length} mã</span>
+                    </div>
+
+                    <input
+                      id="checkout-voucher-search"
+                      className="checkout-voucher-search"
+                      type="search"
+                      value={voucherSearch}
+                      onChange={(event) => setVoucherSearch(event.target.value)}
+                      placeholder="Tìm voucher theo tên..."
+                      disabled={voucherApplying || submitting}
+                    />
+
+                    {filteredOwnedVouchers.length > 0 ? (
+                      <div className="checkout-voucher-list">
+                        {filteredOwnedVouchers.map((voucher) => {
+                          const isSelected = selectedVoucherId === voucher.id;
+                          const isAvailable = Boolean(voucher.isAvailable);
+
+                          return (
+                            <label
+                              className={`checkout-voucher-card ${isSelected ? "is-selected" : ""} ${!isAvailable ? "is-disabled" : ""}`}
+                              key={voucher.id}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isSelected}
+                                disabled={!isAvailable || voucherApplying || submitting}
+                                onChange={(event) =>
+                                  handleOwnedVoucherToggle(voucher, event.target.checked)
+                                }
+                              />
+                              <span className="checkout-voucher-card__content">
+                                <span className="checkout-voucher-card__top">
+                                  <strong>{voucher.description || "Ưu đãi thành viên"}</strong>
+                                  <span className={`checkout-voucher-status ${isAvailable ? "is-available" : ""}`}>
+                                    {isAvailable
+                                      ? "CÓ THỂ DÙNG"
+                                      : ({
+                                        USED: "ĐÃ SỬ DỤNG",
+                                        EXPIRED: "HẾT HẠN",
+                                        UPCOMING: "SẮP DIỄN RA",
+                                        UNAVAILABLE: "HẾT LƯỢT",
+                                      }[voucher.status] || "CHƯA KHẢ DỤNG")}
+                                  </span>
+                                </span>
+                                <span className="checkout-voucher-card__code">{voucher.code}</span>
+                                <span className="checkout-voucher-card__meta">
+                                  {voucher.discountType === "PERCENTAGE"
+                                    ? `Giảm ${Number(voucher.discountValue)}%`
+                                    : `Giảm ${formatPrice(voucher.discountValue)}`}
+                                  {" · "}Đơn tối thiểu {formatPrice(voucher.minOrderAmount)}
+                                  {" · "}HSD {new Date(voucher.endsAt).toLocaleDateString("vi-VN")}
+                                </span>
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="checkout-voucher-empty">
+                        {ownedVouchers.length
+                          ? "Không tìm thấy voucher phù hợp."
+                          : "Ví voucher của bạn hiện chưa có mã nào."}
+                      </div>
+                    )}
+                  </div>
+
                   <div className="checkout-field">
-                    <label htmlFor="checkout-voucher">Mã giảm giá</label>
+                    <label htmlFor="checkout-voucher">Hoặc nhập mã voucher</label>
 
                     <div className="checkout-voucher-input">
                       <input
@@ -733,7 +853,7 @@ export default function CheckoutPage({
 
                       <button
                         type="button"
-                        onClick={handleApplyVoucher}
+                        onClick={() => handleApplyVoucher()}
                         disabled={
                           voucherApplying ||
                           submitting ||
@@ -746,19 +866,13 @@ export default function CheckoutPage({
                     </div>
 
                     {voucherError && (
-                      <small
-                        className="checkout-voucher-error"
-                        role="alert"
-                      >
-                        {voucherError}
+                      <small className="checkout-voucher-error" role="alert">
+                        {getVoucherErrorMessage({ message: voucherError })}
                       </small>
                     )}
 
                     {voucherSuccess && (
-                      <small
-                        className="checkout-voucher-success"
-                        role="status"
-                      >
+                      <small className="checkout-voucher-success" role="status">
                         {voucherSuccess}
                       </small>
                     )}
