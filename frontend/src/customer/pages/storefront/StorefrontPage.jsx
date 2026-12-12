@@ -648,21 +648,23 @@ export default function StorefrontPage({
               <span>Tài khoản</span>
             </button>
           ) : (
-            <button
-              type="button"
-              className="store-login-button"
-              onClick={onRequireLogin}
-            >
-              Đăng nhập <span>↗</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="store-login-button"
+                onClick={onRequireLogin}
+              >
+                Đăng nhập <span>↗</span>
+              </button>
 
-            <button
-              type="button"
-              className="store-register-button"
-              onClick={() => onNavigate?.("/register")}
-            >
-              Đăng ký <span>＋</span>
-            </button>
+              <button
+                type="button"
+                className="store-register-button"
+                onClick={() => onNavigate?.("/register")}
+              >
+                Đăng ký <span>＋</span>
+              </button>
+            </>
           )}
         </div>
       </header>
