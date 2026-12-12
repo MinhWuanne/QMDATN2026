@@ -778,7 +778,7 @@ export default function CheckoutPage({
                       type="search"
                       value={voucherSearch}
                       onChange={(event) => setVoucherSearch(event.target.value)}
-                      placeholder="Tìm voucher theo tên..."
+                      placeholder="Tìm theo tên hoặc mã voucher..."
                       disabled={voucherApplying || submitting}
                     />
 
@@ -867,7 +867,7 @@ export default function CheckoutPage({
 
                     {voucherError && (
                       <small className="checkout-voucher-error" role="alert">
-                        {getVoucherErrorMessage({ message: voucherError })}
+                        {voucherError}
                       </small>
                     )}
 
