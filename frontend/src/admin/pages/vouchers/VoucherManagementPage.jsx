@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { voucherRequest } from "../../services/admin-voucher.service.js";
+import { adminMemberService } from "../../services/admin-member.service.js";
 
 const PAGE_SIZE = 20;
 
@@ -16,6 +17,7 @@ const EMPTY_FORM = {
   startsAt: "",
   endsAt: "",
   isActive: true,
+  audienceType: "PUBLIC",
 };
 
 function toLocalDateTime(value) {
@@ -44,6 +46,7 @@ function normalizeVoucher(voucher) {
     ...voucher,
     usageCount: voucher.usageCount ?? voucher._count?.usages ?? 0,
     orderCount: voucher.orderCount ?? voucher._count?.orders ?? 0,
+    recipientCount: voucher.recipientCount ?? voucher._count?.grants ?? 0,
   };
 }
 
@@ -136,6 +139,7 @@ function buildForm(voucher) {
     startsAt: toLocalDateTime(voucher.startsAt),
     endsAt: toLocalDateTime(voucher.endsAt),
     isActive: Boolean(voucher.isActive),
+    audienceType: voucher.audienceType || "PUBLIC",
   };
 }
 
@@ -145,6 +149,7 @@ function toPayload(form, isCreate, hasUsage) {
     startsAt: toIsoDate(form.startsAt),
     endsAt: toIsoDate(form.endsAt),
     isActive: form.isActive,
+    ...(isCreate ? { audienceType: form.audienceType } : {}),
     usageLimit:
       form.usageLimit.trim() === "" ? null : Number(form.usageLimit),
   };
@@ -264,6 +269,22 @@ export default function VoucherManagementPage({
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const [distributionVoucher, setDistributionVoucher] = useState(null);
+  const [distributionMode, setDistributionMode] = useState("TIER");
+  const [distributionTiers, setDistributionTiers] = useState(["GOLD", "PLATINUM"]);
+  const [distributionMembers, setDistributionMembers] = useState([]);
+  const [distributionSelectedIds, setDistributionSelectedIds] = useState([]);
+  const [distributionSearch, setDistributionSearch] = useState("");
+  const [distributionFilters, setDistributionFilters] = useState({
+    minSpend: "",
+    maxSpend: "",
+    minOrders: "",
+    joinedAfter: "",
+    joinedBefore: "",
+  });
+  const [distributionLoading, setDistributionLoading] = useState(false);
+  const [distributionSaving, setDistributionSaving] = useState(false);
+  const [distributionError, setDistributionError] = useState("");
 
   const request = useCallback(
     (path, options = {}) =>
@@ -305,6 +326,7 @@ export default function VoucherManagementPage({
   }, [pagination.page, filters]);
 
   const loadVouchers = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -323,7 +345,13 @@ export default function VoucherManagementPage({
   }, [queryString, request]);
 
   useEffect(() => {
-    loadVouchers();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadVouchers();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadVouchers]);
 
   function updateFilter(name, value) {
@@ -355,6 +383,91 @@ export default function VoucherManagementPage({
     setForm(buildForm(voucher));
     setFormError("");
     setModal("edit");
+  }
+
+  async function openDistribution(voucher) {
+    setDistributionVoucher(voucher);
+    setDistributionMode("TIER");
+    setDistributionTiers(["GOLD", "PLATINUM"]);
+    setDistributionSelectedIds([]);
+    setDistributionSearch("");
+    setDistributionFilters({
+      minSpend: "",
+      maxSpend: "",
+      minOrders: "",
+      joinedAfter: "",
+      joinedBefore: "",
+    });
+    setDistributionError("");
+    setDistributionLoading(true);
+
+    try {
+      const result = await adminMemberService.list(
+        { page: 1, limit: 100, status: "ACTIVE" },
+        accessToken,
+        onSessionUpdate
+      );
+      setDistributionMembers(result.items || []);
+    } catch (loadError) {
+      setDistributionError(loadError.message || "Không thể tải danh sách thành viên.");
+    } finally {
+      setDistributionLoading(false);
+    }
+  }
+
+  function closeDistribution() {
+    if (distributionSaving) return;
+    setDistributionVoucher(null);
+    setDistributionError("");
+  }
+
+  async function submitDistribution(event) {
+    event.preventDefault();
+    if (!distributionVoucher) return;
+
+    const payload = { mode: distributionMode };
+    if (distributionMode === "TIER") {
+      payload.tiers = distributionTiers;
+      if (distributionTiers.length === 0) {
+        setDistributionError("Vui lòng chọn ít nhất một hạng thành viên.");
+        return;
+      }
+    } else if (distributionMode === "SELECTED") {
+      payload.memberIds = distributionSelectedIds;
+      if (distributionSelectedIds.length === 0) {
+        setDistributionError("Vui lòng chọn ít nhất một thành viên.");
+        return;
+      }
+    } else {
+      const filters = {};
+      if (distributionFilters.minSpend !== "") filters.minSpend = Number(distributionFilters.minSpend);
+      if (distributionFilters.maxSpend !== "") filters.maxSpend = Number(distributionFilters.maxSpend);
+      if (distributionFilters.minOrders !== "") filters.minOrders = Number(distributionFilters.minOrders);
+      if (distributionFilters.joinedAfter) filters.joinedAfter = new Date(`${distributionFilters.joinedAfter}T00:00:00`).toISOString();
+      if (distributionFilters.joinedBefore) filters.joinedBefore = new Date(`${distributionFilters.joinedBefore}T23:59:59.999`).toISOString();
+      if (Object.keys(filters).length === 0) {
+        setDistributionError("Hãy nhập ít nhất một điều kiện để xác định nhóm thành viên.");
+        return;
+      }
+      payload.filters = filters;
+    }
+
+    setDistributionSaving(true);
+    setDistributionError("");
+    try {
+      const result = await request(`/${distributionVoucher.id}/distribute`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      const data = result.data || {};
+      setNotice(`Đã cấp voucher cho ${data.newlyGrantedCount || 0} thành viên mới; tổng ${data.activeRecipientCount || 0} thành viên đang được cấp.`);
+      setDistributionVoucher(null);
+      await loadVouchers();
+    } catch (distributionRequestError) {
+      setDistributionError(distributionRequestError.message || "Không thể phân phối voucher.");
+    } finally {
+      setDistributionSaving(false);
+    }
   }
 
   async function openDetail(voucher) {
@@ -418,7 +531,7 @@ export default function VoucherManagementPage({
     try {
       const payload = toPayload(form, isCreate, hasUsage);
 
-      const result = await request(
+      await request(
         isCreate ? "" : `/${selectedVoucher.id}`,
         {
           method: isCreate ? "POST" : "PATCH",
@@ -508,6 +621,11 @@ export default function VoucherManagementPage({
         >
           + Tạo Voucher
         </button>
+      </div>
+
+      <div className="voucher-member-wallet-note">
+        <strong>Member Voucher Wallet</strong>
+        <span>Voucher công khai hiển thị với mọi thành viên; voucher riêng chỉ xuất hiện trong ví của tài khoản được Admin phân phối. Hạn sử dụng và giới hạn lượt được kiểm tra lại tại bước thanh toán.</span>
       </div>
 
       {notice && (
@@ -684,6 +802,15 @@ export default function VoucherManagementPage({
 
                       <td>
                         <div className="catalog-row-actions voucher-actions">
+                          {(voucher.audienceType === "TARGETED" || Number(voucher.usageCount || 0) === 0) && (
+                            <button
+                              type="button"
+                              onClick={() => openDistribution(voucher)}
+                              title="Phát voucher cho thành viên"
+                            >
+                              Phân phối
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => openDetail(voucher)}
@@ -826,6 +953,21 @@ export default function VoucherManagementPage({
                       placeholder="Mô tả chương trình ưu đãi..."
                     />
                   </label>
+
+                  {modal === "create" && (
+                    <label className="catalog-form-field voucher-field-full">
+                      <span>Phạm vi sử dụng *</span>
+                      <select
+                        value={form.audienceType}
+                        disabled={saving}
+                        onChange={(event) => updateForm("audienceType", event.target.value)}
+                      >
+                        <option value="PUBLIC">Công khai toàn hệ thống</option>
+                        <option value="TARGETED">Chỉ thành viên được Admin cấp</option>
+                      </select>
+                      <small>Voucher riêng chỉ xuất hiện trong ví của người được phân phối và được kiểm tra quyền ở backend.</small>
+                    </label>
+                  )}
 
                   <label className="catalog-form-field">
                     <span>Loại giảm giá *</span>
@@ -1017,6 +1159,16 @@ export default function VoucherManagementPage({
                     <strong>{selectedVoucher.perUserLimit}</strong>
                   </div>
                   <div>
+                    <span>Phạm vi phát hành</span>
+                    <strong>{selectedVoucher.audienceType === "TARGETED" ? "Voucher riêng" : "Công khai"}</strong>
+                  </div>
+                  {selectedVoucher.audienceType === "TARGETED" && (
+                    <div>
+                      <span>Thành viên được cấp</span>
+                      <strong>{selectedVoucher.recipientCount ?? 0}</strong>
+                    </div>
+                  )}
+                  <div>
                     <span>Đã sử dụng</span>
                     <strong>{selectedVoucher.usageCount}</strong>
                   </div>
@@ -1073,6 +1225,149 @@ export default function VoucherManagementPage({
               </div>
             ) : null}
           </div>
+        </div>
+      )}
+
+      {distributionVoucher && (
+        <div className="catalog-modal-overlay" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeDistribution();
+        }}>
+          <section className="catalog-modal voucher-distribution-modal" role="dialog" aria-modal="true" aria-labelledby="voucher-distribution-title">
+            <div className="catalog-modal-header">
+              <div>
+                <span className="catalog-eyebrow">MEMBER REWARDS</span>
+                <h3 id="voucher-distribution-title">Phân phối voucher {distributionVoucher.code}</h3>
+              </div>
+              <button type="button" className="catalog-modal-close" onClick={closeDistribution} disabled={distributionSaving} aria-label="Đóng">×</button>
+            </div>
+
+            {distributionLoading ? (
+              <div className="catalog-table-state"><span className="catalog-spinner" /><span>Đang tải thành viên...</span></div>
+            ) : (
+              <form onSubmit={submitDistribution}>
+                <div className="voucher-form-grid">
+                  <label className="catalog-form-field voucher-field-full">
+                    <span>Đối tượng nhận voucher</span>
+                    <select value={distributionMode} disabled={distributionSaving} onChange={(event) => setDistributionMode(event.target.value)}>
+                      <option value="TIER">Theo hạng thành viên</option>
+                      <option value="SELECTED">Thành viên được chọn</option>
+                      <option value="GROUP">Nhóm thành viên theo điều kiện</option>
+                    </select>
+                  </label>
+
+                  {distributionMode === "TIER" && (
+                    <div className="catalog-form-field voucher-field-full">
+                      <span>Chọn hạng thành viên</span>
+                      <div className="voucher-distribution-options">
+                        {["SILVER", "GOLD", "PLATINUM"].map((tier) => (
+                          <label key={tier}>
+                            <input
+                              type="checkbox"
+                              checked={distributionTiers.includes(tier)}
+                              disabled={distributionSaving}
+                              onChange={(event) => setDistributionTiers((current) => event.target.checked ? [...current, tier] : current.filter((item) => item !== tier))}
+                            />
+                            <span>{tier === "SILVER" ? "Silver" : tier === "GOLD" ? "Gold" : "Platinum"}</span>
+                          </label>
+                        ))}
+                      </div>
+                      <small>Hạng được xác định theo chi tiêu hợp lệ sau hoàn tiền, tại thời điểm phát voucher.</small>
+                    </div>
+                  )}
+
+                  {distributionMode === "SELECTED" && (
+                    <div className="catalog-form-field voucher-field-full">
+                      <span>Chọn thành viên ({distributionSelectedIds.length} đã chọn)</span>
+                      <div className="voucher-distribution-search">
+                        <input
+                          type="search"
+                          value={distributionSearch}
+                          onChange={(event) => setDistributionSearch(event.target.value)}
+                          placeholder="Tìm tên, email hoặc số điện thoại..."
+                        />
+                        <button
+                          type="button"
+                          className="catalog-secondary-button"
+                          disabled={distributionSaving || distributionLoading}
+                          onClick={async () => {
+                            setDistributionLoading(true);
+                            setDistributionError("");
+                            try {
+                              const result = await adminMemberService.list(
+                                { page: 1, limit: 100, status: "ACTIVE", search: distributionSearch.trim() },
+                                accessToken,
+                                onSessionUpdate
+                              );
+                              setDistributionMembers(result.items || []);
+                            } catch (searchError) {
+                              setDistributionError(searchError.message || "Không thể tìm thành viên.");
+                            } finally {
+                              setDistributionLoading(false);
+                            }
+                          }}
+                        >
+                          Tìm thành viên
+                        </button>
+                      </div>
+                      <div className="voucher-distribution-member-list">
+                        {distributionMembers.map((member) => (
+                          <label key={member.id}>
+                            <input
+                              type="checkbox"
+                              checked={distributionSelectedIds.includes(member.id)}
+                              disabled={distributionSaving}
+                              onChange={(event) => setDistributionSelectedIds((current) => event.target.checked ? [...current, member.id] : current.filter((id) => id !== member.id))}
+                            />
+                            <span><strong>{member.fullName}</strong><small>{member.email} · {member.phone || "Chưa có SĐT"}</small></span>
+                          </label>
+                        ))}
+                        {distributionMembers.length === 0 && <small>Không có thành viên đang hoạt động.</small>}
+                      </div>
+                      <small>Danh sách chọn hiển thị tối đa 100 thành viên đang hoạt động; có thể tìm kiếm trong danh sách này.</small>
+                    </div>
+                  )}
+
+                  {distributionMode === "GROUP" && (
+                    <>
+                      <label className="catalog-form-field">
+                        <span>Chi tiêu tối thiểu (₫)</span>
+                        <input type="number" min="0" value={distributionFilters.minSpend} onChange={(event) => setDistributionFilters((current) => ({ ...current, minSpend: event.target.value }))} />
+                      </label>
+                      <label className="catalog-form-field">
+                        <span>Chi tiêu tối đa (₫)</span>
+                        <input type="number" min="0" value={distributionFilters.maxSpend} onChange={(event) => setDistributionFilters((current) => ({ ...current, maxSpend: event.target.value }))} />
+                      </label>
+                      <label className="catalog-form-field">
+                        <span>Số đơn hoàn tất tối thiểu</span>
+                        <input type="number" min="1" step="1" value={distributionFilters.minOrders} onChange={(event) => setDistributionFilters((current) => ({ ...current, minOrders: event.target.value }))} />
+                      </label>
+                      <label className="catalog-form-field">
+                        <span>Tham gia từ ngày</span>
+                        <input type="date" value={distributionFilters.joinedAfter} onChange={(event) => setDistributionFilters((current) => ({ ...current, joinedAfter: event.target.value }))} />
+                      </label>
+                      <label className="catalog-form-field">
+                        <span>Tham gia đến ngày</span>
+                        <input type="date" value={distributionFilters.joinedBefore} onChange={(event) => setDistributionFilters((current) => ({ ...current, joinedBefore: event.target.value }))} />
+                      </label>
+                      <p className="voucher-field-full">Chỉ thành viên đang hoạt động thỏa mãn tất cả điều kiện sẽ được nhận voucher.</p>
+                    </>
+                  )}
+                </div>
+
+                {distributionVoucher.audienceType === "PUBLIC" && (
+                  <div className="voucher-lock-notice">
+                    <strong>Chuyển voucher sang phạm vi riêng</strong>
+                    <span>Sau khi phát hành, mã này chỉ dùng được bởi các thành viên được cấp. Voucher công khai đã có lượt sử dụng không thể chuyển đổi.</span>
+                  </div>
+                )}
+                {distributionError && <div className="voucher-alert voucher-alert-error" role="alert">{distributionError}</div>}
+                <div className="catalog-modal-actions">
+                  <button type="button" className="catalog-secondary-button" onClick={closeDistribution} disabled={distributionSaving}>Hủy</button>
+                  <button type="submit" className="catalog-primary-button" disabled={distributionSaving}>{distributionSaving ? "Đang phân phối..." : "Xác nhận phát voucher"}</button>
+                </div>
+              </form>
+            )}
+          </section>
         </div>
       )}
     </div>

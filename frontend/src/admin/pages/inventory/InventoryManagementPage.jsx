@@ -168,6 +168,7 @@ export default function InventoryManagementPage({
   // =========================
 
   const loadInventory = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -216,7 +217,13 @@ export default function InventoryManagementPage({
   ]);
 
   useEffect(() => {
-    loadInventory();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadInventory();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadInventory]);
 
   // =========================
@@ -397,8 +404,11 @@ export default function InventoryManagementPage({
   // LỊCH SỬ TỒN KHO
   // =========================
 
+  const historyVariantId = historyInventory?.variantId;
+
   const loadMovements = useCallback(async () => {
-    if (!historyInventory?.variantId) return;
+    if (!historyVariantId) return;
+    await Promise.resolve();
 
     setHistoryLoading(true);
     setHistoryError("");
@@ -406,13 +416,13 @@ export default function InventoryManagementPage({
     try {
       const [detailResult, movementResult] = await Promise.all([
         inventoryService.getByVariantId(
-          historyInventory.variantId,
+          historyVariantId,
           accessToken,
           onSessionUpdate
         ),
 
         inventoryService.listMovements(
-          historyInventory.variantId,
+          historyVariantId,
           {
             page: movementPagination.page,
             limit: movementPagination.limit,
@@ -452,7 +462,7 @@ export default function InventoryManagementPage({
     }
   }, [
     accessToken,
-    historyInventory?.variantId,
+    historyVariantId,
     movementPagination.page,
     movementPagination.limit,
     movementType,
@@ -461,10 +471,16 @@ export default function InventoryManagementPage({
   ]);
 
   useEffect(() => {
-    if (historyOpen && historyInventory?.variantId) {
-      loadMovements();
-    }
-  }, [historyOpen, historyInventory?.variantId, loadMovements]);
+    if (!historyOpen || !historyVariantId) return;
+
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadMovements();
+    });
+    return () => {
+      active = false;
+    };
+  }, [historyOpen, historyVariantId, loadMovements]);
 
   function openHistory(item) {
     setHistoryInventory(item);

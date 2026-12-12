@@ -389,18 +389,18 @@ async function getMemberById(id) {
         }),
     ]);
 
+    const membership = await getMyMembership(id);
+
     return {
         ...member,
 
         purchaseStats: {
             purchaseCount: orderAggregate._count._all,
-
-            totalSpend:
-                orderAggregate._sum.totalAmount?.toFixed(2) ?? "0.00",
-
-            totalItemsPurchased:
-                itemAggregate._sum.quantity ?? 0,
+            totalSpend: membership.totalSpend,
+            totalItemsPurchased: itemAggregate._sum.quantity ?? 0,
         },
+
+        membership,
     };
 }
 
@@ -409,59 +409,118 @@ async function getMemberById(id) {
 // ==========================================
 
 const MEMBERSHIP_TIERS = [
-    {
-        key: "BRONZE",
-        name: "Đồng",
-        minSpend: 0,
-        image: "/src/assets/hang-thanh-vien-dong.webp",
-    },
-    {
-        key: "SILVER",
-        name: "Bạc",
-        minSpend: 10000000,
-        image: "/src/assets/hang-thanh-vien-bac.webp",
-    },
-    {
-        key: "GOLD",
-        name: "Vàng",
-        minSpend: 30000000,
-        image: "/src/assets/hang-thanh-vien-vang.webp",
-    },
-    {
-        key: "DIAMOND",
-        name: "Kim cương",
-        minSpend: 100000000,
-        image: "/src/assets/hang-thanh-vien-kim-cuong.webp",
-    },
+    { key: "SILVER", name: "Silver", minSpend: 0, image: "/src/assets/hang-thanh-vien-bac.webp" },
+    { key: "GOLD", name: "Gold", minSpend: 10000000, image: "/src/assets/hang-thanh-vien-vang.webp" },
+    { key: "PLATINUM", name: "Platinum", minSpend: 30000000, image: "/src/assets/hang-thanh-vien-kim-cuong.webp" },
 ];
+const POINTS_PER_VND = 10000;
+
+function membershipForSpend(spend) {
+    const amount = new Prisma.Decimal(spend || 0);
+    const tierIndex = MEMBERSHIP_TIERS.reduce(
+        (current, tier, index) => amount.gte(tier.minSpend) ? index : current,
+        0
+    );
+    const currentTier = MEMBERSHIP_TIERS[tierIndex];
+    const nextTier = MEMBERSHIP_TIERS[tierIndex + 1] || null;
+    const currentThreshold = new Prisma.Decimal(currentTier.minSpend);
+    const nextThreshold = nextTier ? new Prisma.Decimal(nextTier.minSpend) : null;
+    const remainingAmount = nextThreshold
+        ? Prisma.Decimal.max(nextThreshold.minus(amount), 0)
+        : new Prisma.Decimal(0);
+    const progress = nextTier
+        ? Math.min(100, Math.max(0, Number(
+            amount.minus(currentThreshold)
+                .div(nextThreshold.minus(currentThreshold))
+                .mul(100).toFixed(2)
+        )))
+        : 100;
+    return {
+        currentTier: { key: currentTier.key, name: currentTier.name, minSpend: String(currentTier.minSpend), image: currentTier.image },
+        nextTier: nextTier ? { key: nextTier.key, name: nextTier.name, minSpend: String(nextTier.minSpend) } : null,
+        remainingAmount: remainingAmount.toFixed(2),
+        progress,
+        isMaxTier: !nextTier,
+        points: amount.div(POINTS_PER_VND).floor().toNumber(),
+    };
+}
+
+async function getMemberVoucherWallet(userId) {
+    const now = new Date();
+    const vouchers = await prisma.voucher.findMany({
+        where: {
+            isActive: true,
+            OR: [
+                { audienceType: "PUBLIC" },
+                {
+                    audienceType: "TARGETED",
+                    grants: { some: { userId, revokedAt: null } },
+                },
+            ],
+        },
+        orderBy: [{ endsAt: "asc" }, { createdAt: "desc" }],
+        include: {
+            _count: { select: { usages: true } },
+            usages: {
+                where: { userId },
+                select: { id: true, usedAt: true },
+            },
+            grants: {
+                where: { userId, revokedAt: null },
+                select: { id: true, grantedAt: true, grantedTier: true },
+            },
+        },
+    });
+    return vouchers.map((voucher) => {
+        const usedByMember = voucher.usages.length;
+        const globalLimitReached = voucher.usageLimit !== null &&
+            voucher._count.usages >= voucher.usageLimit;
+        const memberLimitReached = usedByMember >= voucher.perUserLimit;
+        const isInPeriod = voucher.startsAt <= now && voucher.endsAt >= now;
+        const available = isInPeriod && !globalLimitReached && !memberLimitReached;
+        const status = voucher.endsAt < now
+            ? "EXPIRED"
+            : memberLimitReached
+                ? "USED"
+                : globalLimitReached
+                    ? "UNAVAILABLE"
+                    : voucher.startsAt > now
+                        ? "UPCOMING"
+                        : "AVAILABLE";
+        return {
+            id: voucher.id,
+            audienceType: voucher.audienceType,
+            grantedAt: voucher.grants[0]?.grantedAt ?? null,
+            grantedTier: voucher.grants[0]?.grantedTier ?? null,
+            code: voucher.code,
+            description: voucher.description,
+            discountType: voucher.discountType,
+            discountValue: voucher.discountValue,
+            maxDiscount: voucher.maxDiscount,
+            minOrderAmount: voucher.minOrderAmount,
+            startsAt: voucher.startsAt,
+            endsAt: voucher.endsAt,
+            usageCount: usedByMember,
+            perUserLimit: voucher.perUserLimit,
+            status,
+            isAvailable: available,
+        };
+    });
+}
 
 async function getMyMembership(userId) {
     const customer = await prisma.user.findFirst({
-        where: {
-            id: userId,
-            role: "CUSTOMER",
-        },
-        select: {
-            id: true,
-        },
+        where: { id: userId, role: "CUSTOMER" },
+        select: { id: true },
     });
-
-    if (!customer) {
-        throw new Error("MEMBER_NOT_FOUND");
-    }
+    if (!customer) throw new Error("MEMBER_NOT_FOUND");
 
     const orders = await prisma.order.findMany({
         where: {
             userId,
             status: "COMPLETED",
-            paymentMethod: {
-                not: "INTERNAL_EXCHANGE",
-            },
-            payment: {
-                is: {
-                    status: "PAID",
-                },
-            },
+            paymentMethod: { not: "INTERNAL_EXCHANGE" },
+            payment: { is: { status: "PAID" } },
         },
         select: {
             id: true,
@@ -469,13 +528,8 @@ async function getMyMembership(userId) {
             payment: {
                 select: {
                     transactions: {
-                        where: {
-                            type: "REFUND",
-                            isSuccessful: true,
-                        },
-                        select: {
-                            requestData: true,
-                        },
+                        where: { type: "REFUND", isSuccessful: true },
+                        select: { requestData: true },
                     },
                 },
             },
@@ -483,115 +537,36 @@ async function getMyMembership(userId) {
     });
 
     let totalSpend = new Prisma.Decimal(0);
-
     for (const order of orders) {
         let orderRefund = new Prisma.Decimal(0);
-
         for (const transaction of order.payment?.transactions ?? []) {
             const amount = transaction.requestData?.amount;
-
-            if (amount === undefined || amount === null) {
-                continue;
-            }
-
+            if (amount === undefined || amount === null) continue;
             try {
                 const refundAmount = new Prisma.Decimal(String(amount));
-
                 if (refundAmount.isFinite() && refundAmount.gt(0)) {
                     orderRefund = orderRefund.plus(refundAmount);
                 }
             } catch {
-                // Bỏ qua dữ liệu amount không hợp lệ.
+                // Ignore malformed legacy refund metadata.
             }
         }
-
-        const orderSpend = new Prisma.Decimal(order.totalAmount)
-            .minus(orderRefund);
-
-        // Không để một đơn có số tiền hoàn vượt giá trị đơn
-        // làm giảm tổng chi tiêu của khách xuống mức âm.
-        totalSpend = totalSpend.plus(
-            Prisma.Decimal.max(orderSpend, 0)
-        );
+        const orderSpend = new Prisma.Decimal(order.totalAmount).minus(orderRefund);
+        totalSpend = totalSpend.plus(Prisma.Decimal.max(orderSpend, 0));
     }
 
-    const currentTierIndex = MEMBERSHIP_TIERS.reduce(
-        (currentIndex, tier, index) => {
-            return totalSpend.gte(tier.minSpend)
-                ? index
-                : currentIndex;
-        },
-        0
-    );
-
-    const currentTier = MEMBERSHIP_TIERS[currentTierIndex];
-    const nextTier = MEMBERSHIP_TIERS[currentTierIndex + 1] ?? null;
-
-    const currentThreshold = new Prisma.Decimal(currentTier.minSpend);
-    const nextThreshold = nextTier
-        ? new Prisma.Decimal(nextTier.minSpend)
-        : null;
-
-    const remainingAmount = nextThreshold
-        ? Prisma.Decimal.max(nextThreshold.minus(totalSpend), 0)
-        : new Prisma.Decimal(0);
-
-    const progress = nextTier
-        ? Math.min(
-            100,
-            Math.max(
-                0,
-                Number(
-                    totalSpend
-                        .minus(currentThreshold)
-                        .div(nextThreshold.minus(currentThreshold))
-                        .mul(100)
-                        .toFixed(2)
-                )
-            )
-        )
-        : 100;
-
+    const membership = membershipForSpend(totalSpend);
+    const vouchers = await getMemberVoucherWallet(userId);
     return {
         totalSpend: totalSpend.toFixed(2),
         purchaseCount: orders.length,
-
-        currentTier: {
-            key: currentTier.key,
-            name: currentTier.name,
-            minSpend: String(currentTier.minSpend),
-            image: currentTier.image,
-        },
-
-        nextTier: nextTier
-            ? {
-                key: nextTier.key,
-                name: nextTier.name,
-                minSpend: String(nextTier.minSpend),
-            }
-            : null,
-
-        remainingAmount: remainingAmount.toFixed(2),
-        progress,
-
-        isMaxTier: !nextTier,
-
+        ...membership,
+        vouchers,
+        pointsPolicy: "1 điểm cho mỗi 10.000đ chi tiêu hợp lệ trên đơn đã hoàn tất; điểm được tính lại theo giá trị sau hoàn tiền.",
         benefits: [
-            {
-                title: "Ưu đãi dành riêng cho thành viên",
-                description: "Các chương trình ưu đãi theo hạng thành viên.",
-                status: "COMING_SOON",
-            },
-            {
-                title: "Ưu đãi sinh nhật",
-                description: "Quà tặng và ưu đãi trong dịp sinh nhật.",
-                status: "COMING_SOON",
-            },
-            {
-                title: "Chương trình chăm sóc thành viên",
-                description: "Các quyền lợi chăm sóc khách hàng theo hạng.",
-                status: "COMING_SOON",
-            },
+            { title: "Tích lũy điểm thưởng", description: "Nhận điểm theo chi tiêu hợp lệ và theo dõi tổng điểm tại Member Center.", status: "ACTIVE" },
+            { title: "Ví voucher cá nhân", description: "Theo dõi mã ưu đãi đang có hiệu lực và giới hạn sử dụng.", status: "ACTIVE" },
+            { title: "Đặc quyền theo hạng", description: "Ưu đãi riêng theo Silver, Gold và Platinum sẽ được kích hoạt theo từng chiến dịch.", status: "COMING_SOON" },
         ],
     };
 }

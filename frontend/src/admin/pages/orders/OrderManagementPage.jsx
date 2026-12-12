@@ -251,6 +251,7 @@ export default function OrderManagementPage({
   // =========================
 
   const loadOrders = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -301,7 +302,13 @@ export default function OrderManagementPage({
   ]);
 
   useEffect(() => {
-    loadOrders();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOrders();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadOrders]);
 
   // =========================

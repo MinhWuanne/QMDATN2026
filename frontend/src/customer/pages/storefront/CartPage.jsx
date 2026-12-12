@@ -141,6 +141,7 @@ export default function CartPage({
     );
 
     const loadCart = useCallback(async () => {
+        await Promise.resolve();
         setLoading(true);
         setError("");
 
@@ -155,7 +156,13 @@ export default function CartPage({
     }, [publishCart, requestWithRefresh]);
 
     useEffect(() => {
-        loadCart();
+        let active = true;
+        queueMicrotask(() => {
+            if (active) loadCart();
+        });
+        return () => {
+            active = false;
+        };
     }, [loadCart]);
 
     const handleQuantityChange = async (item, nextQuantity) => {

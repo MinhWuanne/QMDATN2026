@@ -329,6 +329,8 @@ export default function CustomerOverview({
     let active = true;
 
     async function loadMembership() {
+      await Promise.resolve();
+      if (!active) return;
       setMembershipLoading(true);
       setMembershipError("");
 
@@ -358,8 +360,11 @@ export default function CustomerOverview({
     if (accessToken) {
       loadMembership();
     } else {
-      setMembershipError("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
-      setMembershipLoading(false);
+      queueMicrotask(() => {
+        if (!active) return;
+        setMembershipError("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
+        setMembershipLoading(false);
+      });
     }
 
     return () => {

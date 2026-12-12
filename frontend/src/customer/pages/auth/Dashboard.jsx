@@ -6,6 +6,7 @@ import "./dashboard.css";
 import CustomerOverview from "../../components/account/CustomerOverview.jsx";
 import CustomerProfile from "../../components/account/CustomerProfile.jsx";
 import AddressBook from "../../components/account/AddressBook.jsx";
+import MembershipBenefitsPage from "./MembershipBenefitsPage.jsx";
 
 import MyOrdersPage from "../orders/MyOrdersPage.jsx";
 import OrderDetailPage from "../orders/OrderDetailPage.jsx";
@@ -25,6 +26,12 @@ const navigation = [
     icon: "⌖",
     enabled: true,
   },
+  {
+    id: "membership",
+    label: "Hạng thành viên & Voucher",
+    icon: "✦",
+    enabled: true,
+  },
 ];
 
 function getInitial(name) {
@@ -33,43 +40,6 @@ function getInitial(name) {
 
 function getMemberName(user) {
   return user?.fullName?.trim() || "Thành viên";
-}
-
-function MemberIdentity({ user }) {
-  return (
-    <div className="member-account-identity">
-      <div className="member-account-avatar">
-        {getInitial(user?.fullName)}
-      </div>
-
-      <div>
-        <span>THÀNH VIÊN LAN ANH SPORT</span>
-        <h3>{getMemberName(user)}</h3>
-        <small>Customer account</small>
-      </div>
-    </div>
-  );
-}
-
-function MemberDetails({ user }) {
-  return (
-    <div className="member-account-details">
-      <div className="member-detail">
-        <span>ĐỊA CHỈ EMAIL</span>
-        <strong>{user?.email || "Chưa cập nhật"}</strong>
-      </div>
-
-      <div className="member-detail">
-        <span>SỐ ĐIỆN THOẠI</span>
-        <strong>{user?.phone || "Chưa cập nhật"}</strong>
-      </div>
-
-      <div className="member-detail">
-        <span>LOẠI TÀI KHOẢN</span>
-        <strong>Khách hàng</strong>
-      </div>
-    </div>
-  );
 }
 
 function MemberFooter() {
@@ -260,6 +230,14 @@ export default function Dashboard({
 
               {activeSection === "addresses" && (
                 <AddressBook
+                  accessToken={accessToken}
+                  onSessionRefresh={onSessionRefresh}
+                  onSessionExpired={onSessionExpired}
+                />
+              )}
+
+              {activeSection === "membership" && (
+                <MembershipBenefitsPage
                   accessToken={accessToken}
                   onSessionRefresh={onSessionRefresh}
                   onSessionExpired={onSessionExpired}

@@ -86,6 +86,7 @@ export default function AdminDashboard({
     if (currentPath !== "/admin") return;
     let cancelled = false;
     async function loadOverview() {
+      await Promise.resolve();
       setOverviewLoading(true);
       setOverviewError("");
       async function request(token) {
@@ -108,7 +109,7 @@ export default function AdminDashboard({
           if (error.status !== 401) throw error;
           const refreshed = await refreshAdminSession();
           const token = refreshed && refreshed.tokens && refreshed.tokens.accessToken;
-          if (!token || !refreshed.user || refreshed.user.role !== "ADMIN") throw new Error("Phiên quản trị đã hết hạn.");
+          if (!token || !refreshed.user || refreshed.user.role !== "ADMIN") throw new Error("Phiên quản trị đã hết hạn.", { cause: error });
           onSessionUpdate && onSessionUpdate({ user: refreshed.user, accessToken: token });
           data = await request(token);
         }

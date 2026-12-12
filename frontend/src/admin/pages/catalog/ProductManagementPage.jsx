@@ -290,6 +290,7 @@ export default function ProductManagementPage({
   const [variantSaving, setVariantSaving] = useState(false);
 
   const loadOptions = useCallback(async () => {
+    await Promise.resolve();
     try {
       const [categoryResult, brandResult] = await Promise.all([
         catalogRequest(
@@ -318,6 +319,7 @@ export default function ProductManagementPage({
   }, [accessToken, onSessionUpdate, onSessionExpired]);
 
   const loadProducts = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -362,11 +364,23 @@ export default function ProductManagementPage({
   ]);
 
   useEffect(() => {
-    loadOptions();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOptions();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadOptions]);
 
   useEffect(() => {
-    loadProducts();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadProducts();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadProducts]);
 
   function updateForm(field, value) {

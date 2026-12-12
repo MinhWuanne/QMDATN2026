@@ -76,10 +76,26 @@ async function updateVoucherStatus(req, res) {
     });
 }
 
+
+async function distributeVoucher(req, res) {
+    const result = await service.distributeVoucher(
+        req.params.id,
+        res.locals.validatedBody || req.body,
+        req.user.id
+    );
+
+    return res.status(200).json({
+        success: true,
+        message: "VOUCHER_DISTRIBUTED",
+        data: result,
+    });
+}
+
 module.exports = {
     listVouchers,
     getVoucher,
     createVoucher,
     updateVoucher,
     updateVoucherStatus,
+    distributeVoucher,
 };

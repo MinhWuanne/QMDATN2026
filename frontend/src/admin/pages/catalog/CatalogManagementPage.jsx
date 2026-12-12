@@ -94,6 +94,7 @@ export default function CatalogManagementPage({
   const [imageUploading, setImageUploading] = useState(false);
 
   const loadItems = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -138,7 +139,13 @@ export default function CatalogManagementPage({
   ]);
 
   useEffect(() => {
-    loadItems();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadItems();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadItems]);
 
   useEffect(() => {
@@ -296,8 +303,6 @@ export default function CatalogManagementPage({
 
   async function handleDelete(item) {
     const productCount = getProductCount(item);
-    const action = productCount > 0 ? "ngừng kích hoạt" : "xóa";
-
     const confirmed = window.confirm(
       productCount > 0
         ? `${config.nameLabel} "${item.name}" đang được ${productCount} sản phẩm sử dụng. Bạn muốn ngừng kích hoạt mục này?`

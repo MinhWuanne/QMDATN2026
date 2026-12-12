@@ -10,6 +10,7 @@ import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
 import ResetPassword from "./pages/auth/ResetPassword.jsx";
 import Dashboard from "./pages/auth/Dashboard.jsx";
 import StorefrontPage from "./pages/storefront/StorefrontPage.jsx";
+import ProductsCatalogPage from "./pages/storefront/ProductsCatalogPage.jsx";
 import CartPage from "./pages/storefront/CartPage.jsx";
 import ProductDetailPage from "./pages/storefront/ProductDetailPage.jsx";
 import CheckoutPage from "./pages/storefront/CheckoutPage.jsx";
@@ -100,6 +101,7 @@ function CustomerApp() {
   const [path, setPath] = useState(
     window.location.pathname.replace(/\/+$/, "") || "/"
   );
+  const [locationSearch, setLocationSearch] = useState(window.location.search);
 
   const [cart, setCart] = useState(null);
   const [cartLoading, setCartLoading] = useState(false);
@@ -120,6 +122,7 @@ function CustomerApp() {
   useEffect(() => {
     function handlePopState() {
       setPath(window.location.pathname.replace(/\/+$/, "") || "/");
+      setLocationSearch(window.location.search);
     }
 
     window.addEventListener("popstate", handlePopState);
@@ -131,13 +134,17 @@ function CustomerApp() {
 
   // Điều hướng nội bộ mà không tải lại toàn bộ trang.
   const navigate = useCallback((nextPath) => {
-    const normalizedPath = nextPath.replace(/\/+$/, "") || "/";
+    const target = new URL(nextPath, window.location.origin);
+    const normalizedPath = target.pathname.replace(/\/+$/, "") || "/";
+    const nextLocation = normalizedPath + target.search + target.hash;
+    const currentLocation = window.location.pathname + window.location.search + window.location.hash;
 
-    if (window.location.pathname !== normalizedPath) {
-      window.history.pushState({}, "", normalizedPath);
+    if (currentLocation !== nextLocation) {
+      window.history.pushState({}, "", nextLocation);
     }
 
     setPath(normalizedPath);
+    setLocationSearch(target.search);
   }, []);
 
   // Kiểm tra phiên đăng nhập khi mở ứng dụng.
@@ -209,8 +216,10 @@ function CustomerApp() {
   }, [navigate]);
 
   // Tải giỏ hàng, tự refresh access token nếu token hiện tại hết hạn.
+  const sessionAccessToken = session?.accessToken;
+
   const loadCustomerCart = useCallback(async () => {
-    if (!session?.accessToken) {
+    if (!sessionAccessToken) {
       return null;
     }
 
@@ -218,7 +227,7 @@ function CustomerApp() {
       let result;
 
       try {
-        result = await getCustomerCart(session.accessToken);
+        result = await getCustomerCart(sessionAccessToken);
       } catch (error) {
         if (error.status !== 401) {
           throw error;
@@ -246,23 +255,31 @@ function CustomerApp() {
       throw error;
     }
   }, [
-    session?.accessToken,
+    sessionAccessToken,
     handleSessionRefresh,
     handleSessionExpired,
   ]);
 
   // Tải giỏ hàng từ database sau khi Customer có phiên hợp lệ.
   useEffect(() => {
-    if (!session?.accessToken) {
-      setCart(null);
-      setCartError("");
-      setCartLoading(false);
-      return;
+    if (!sessionAccessToken) {
+      let active = true;
+      queueMicrotask(() => {
+        if (!active) return;
+        setCart(null);
+        setCartError("");
+        setCartLoading(false);
+      });
+      return () => {
+        active = false;
+      };
     }
 
     let active = true;
 
     async function loadCart() {
+      await Promise.resolve();
+      if (!active) return;
       setCartLoading(true);
       setCartError("");
 
@@ -286,7 +303,7 @@ function CustomerApp() {
     return () => {
       active = false;
     };
-  }, [session?.accessToken, loadCustomerCart]);
+  }, [sessionAccessToken, loadCustomerCart]);
 
   // Đồng bộ giỏ hàng sau Add to Cart, xóa hoặc cập nhật số lượng.
   const handleCartChange = useCallback(async () => {
@@ -358,7 +375,7 @@ function CustomerApp() {
       path.startsWith("/orders/");
 
     if (!checkingSession && !session && isProtectedPath) {
-      navigate("/login");
+      queueMicrotask(() => navigate("/login"));
     }
   }, [checkingSession, session, path, navigate]);
 
@@ -369,7 +386,7 @@ function CustomerApp() {
       session &&
       ["/login", "/register"].includes(path)
     ) {
-      navigate("/");
+      queueMicrotask(() => navigate("/"));
     }
   }, [checkingSession, session, path, navigate]);
 
@@ -380,21 +397,26 @@ function CustomerApp() {
       session &&
       path === "/account/orders"
     ) {
-      navigate("/orders");
+      queueMicrotask(() => navigate("/orders"));
     }
   }, [checkingSession, session, path, navigate]);
 
   // Guest mở trực tiếp Cart hoặc Checkout phải đăng nhập.
   useEffect(() => {
-    if (
-      !checkingSession &&
-      !session &&
-      ["/cart", "/checkout"].includes(path)
-    ) {
-      setLoginPromptOpen(true);
-    } else {
-      setLoginPromptOpen(false);
-    }
+    let active = true;
+
+    queueMicrotask(() => {
+      if (!active) return;
+      setLoginPromptOpen(
+        !checkingSession &&
+        !session &&
+        ["/cart", "/checkout"].includes(path)
+      );
+    });
+
+    return () => {
+      active = false;
+    };
   }, [checkingSession, session, path]);
 
   function handleRequireLogin() {
@@ -488,7 +510,9 @@ function CustomerApp() {
       default: {
         const productDetailMatch = path.match(/^\/products\/([^/]+)$/);
 
-        const guestPage = productDetailMatch ? (
+        const guestPage = path === "/products" ? (
+          <ProductsCatalogPage user={null} locationSearch={locationSearch} onNavigate={navigate} onRequireLogin={handleRequireLogin} />
+        ) : productDetailMatch ? (
           <ProductDetailPage
             productId={decodeURIComponent(productDetailMatch[1])}
             user={null}
@@ -548,6 +572,14 @@ function CustomerApp() {
             ? decodeURIComponent(orderDetailMatch[1])
             : null
         }
+      />
+    ) : path === "/products" ? (
+      <ProductsCatalogPage
+        user={session.user}
+        locationSearch={locationSearch}
+        onNavigate={navigate}
+        onRequireLogin={handleRequireLogin}
+        onOpenSupport={() => setSupportOpen(true)}
       />
     ) : productDetailMatch ? (
       <ProductDetailPage

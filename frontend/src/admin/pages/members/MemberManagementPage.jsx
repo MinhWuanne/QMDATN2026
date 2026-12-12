@@ -152,6 +152,7 @@ export default function MemberManagementPage({
   // ==========================================
 
   const loadMembers = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -198,6 +199,7 @@ export default function MemberManagementPage({
   // ==========================================
 
   const loadStats = useCallback(async () => {
+    await Promise.resolve();
     setStatsLoading(true);
 
     try {
@@ -219,11 +221,23 @@ export default function MemberManagementPage({
   }, [accessToken, onSessionExpired, onSessionUpdate]);
 
   useEffect(() => {
-    loadMembers();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadMembers();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadMembers]);
 
   useEffect(() => {
-    loadStats();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadStats();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadStats]);
 
   // ==========================================
@@ -445,6 +459,13 @@ export default function MemberManagementPage({
           Làm mới dữ liệu
         </button>
       </div>
+
+      <section className="member-loyalty-policy">
+        <div><span>LOYALTY PROGRAM</span><strong>Silver</strong><small>0 – 9.999.999 ₫</small></div>
+        <div><span>MEMBERSHIP TIER</span><strong>Gold</strong><small>10.000.000 – 29.999.999 ₫</small></div>
+        <div><span>PREMIUM TIER</span><strong>Platinum</strong><small>Từ 30.000.000 ₫</small></div>
+        <div><span>POINTS POLICY</span><strong>1 điểm / 10.000 ₫</strong><small>Tính theo chi tiêu hợp lệ sau hoàn tiền</small></div>
+      </section>
 
       {/* GLOBAL ERROR */}
       {error && (
@@ -943,6 +964,45 @@ export default function MemberManagementPage({
                       </strong>
                     </div>
                   </div>
+                </section>
+
+                {/* MEMBERSHIP & LOYALTY */}
+                <section className="member-detail-section">
+                  <h3>Hạng thành viên & điểm thưởng</h3>
+                  <div className="member-loyalty-admin">
+                    <div>
+                      <span>HẠNG HIỆN TẠI</span>
+                      <strong>{selectedMember.membership?.currentTier?.name || "Silver"}</strong>
+                      <small>{selectedMember.membership?.currentTier?.key || "SILVER"}</small>
+                    </div>
+                    <div>
+                      <span>ĐIỂM TÍCH LŨY</span>
+                      <strong>{Number(selectedMember.membership?.points || 0).toLocaleString("vi-VN")}</strong>
+                      <small>1 điểm / 10.000đ chi tiêu hợp lệ</small>
+                    </div>
+                    <div>
+                      <span>VOUCHER CÒN KHẢ DỤNG</span>
+                      <strong>{(selectedMember.membership?.vouchers || []).filter((voucher) => voucher.isAvailable).length}</strong>
+                      <small>Từ các chương trình đang hoạt động</small>
+                    </div>
+                    <div>
+                      <span>TIẾN ĐỘ HẠNG TIẾP THEO</span>
+                      <strong>{selectedMember.membership?.isMaxTier ? "MAX" : formatCurrency(selectedMember.membership?.remainingAmount)}</strong>
+                      <small>{selectedMember.membership?.nextTier?.name ? "Còn thiếu để lên " + selectedMember.membership.nextTier.name : "Đã đạt hạng cao nhất"}</small>
+                    </div>
+                  </div>
+                  {(selectedMember.membership?.vouchers || []).length > 0 && (
+                    <div className="member-loyalty-voucher-list">
+                      <strong>Voucher đang có trong hệ thống</strong>
+                      {selectedMember.membership.vouchers.map((voucher) => (
+                        <div key={voucher.id}>
+                          <code>{voucher.code}</code>
+                          <span>{voucher.isAvailable ? "Có thể sử dụng" : "Không khả dụng"}</span>
+                          <small>Hạn dùng: {formatDate(voucher.endsAt)}</small>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
 
                 {/* RECENT ORDERS */}

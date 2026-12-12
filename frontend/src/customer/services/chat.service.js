@@ -49,7 +49,7 @@ async function chatRequest(
       const session = await onSessionRefresh();
 
       if (!session?.accessToken) {
-        throw new Error("Không thể làm mới phiên đăng nhập.");
+        throw new Error("Không thể làm mới phiên đăng nhập.", { cause: error });
       }
 
       return await request(session.accessToken);
