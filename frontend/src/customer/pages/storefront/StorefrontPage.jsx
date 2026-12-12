@@ -317,6 +317,7 @@ export default function StorefrontPage({
 
   const [search, setSearch] = useState("");
   const [selectedBrand, setSelectedBrand] = useState("");
+  const [selectedBrandProfile, setSelectedBrandProfile] = useState(null);
   const [selectedPrice, setSelectedPrice] = useState("all");
   const [sortOrder, setSortOrder] = useState("newest");
   // =========================================
@@ -1210,7 +1211,7 @@ export default function StorefrontPage({
                 type="button"
                 key={brand.id}
                 className={`store-brand-card store-brand-card-${index + 1}`}
-                onClick={() => setSelectedBrand(brand)}
+                onClick={() => setSelectedBrandProfile(brand)}
               >
                 <span className="store-brand-card-number">
                   0{index + 1}
@@ -1329,7 +1330,7 @@ export default function StorefrontPage({
         </section>
       </main>
 
-      {selectedBrand && (
+      {selectedBrandProfile && (
         <div
           className="store-brand-overlay"
           onMouseDown={(event) => {
@@ -1355,7 +1356,7 @@ export default function StorefrontPage({
 
             <div className="store-brand-dialog-header">
               <span>LAN ANH SPORTS / BRAND STORIES</span>
-              <span>{selectedBrand.country.toUpperCase()}</span>
+              <span>{selectedBrandProfile.country.toUpperCase()}</span>
             </div>
 
             <div className="store-brand-dialog-content">
@@ -1364,27 +1365,27 @@ export default function StorefrontPage({
               </span>
 
               <h2 id="store-brand-title">
-                {selectedBrand.name}
+                {selectedBrandProfile.name}
               </h2>
 
               <p className="store-brand-dialog-tagline">
-                {selectedBrand.tagline}
+                {selectedBrandProfile.tagline}
               </p>
 
               <div className="store-brand-facts">
                 <div>
                   <span>QUỐC GIA</span>
-                  <strong>{selectedBrand.country}</strong>
+                  <strong>{selectedBrandProfile.country}</strong>
                 </div>
 
                 <div>
                   <span>THÀNH LẬP</span>
-                  <strong>{selectedBrand.founded}</strong>
+                  <strong>{selectedBrandProfile.founded}</strong>
                 </div>
               </div>
 
               <p className="store-brand-description">
-                {selectedBrand.description}
+                {selectedBrandProfile.description}
               </p>
 
               <div className="store-brand-video-heading">
@@ -1392,11 +1393,11 @@ export default function StorefrontPage({
                 <span>OFFICIAL CHANNEL</span>
               </div>
 
-              {selectedBrand.videoId ? (
+              {selectedBrandProfile.videoId ? (
                 <div className="store-brand-video">
                   <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${selectedBrand.videoId}`}
-                    title={`${selectedBrand.name} - ${selectedBrand.videoTitle}`}
+                    src={`https://www.youtube-nocookie.com/embed/${selectedBrandProfile.videoId}`}
+                    title={`${selectedBrandProfile.name} - ${selectedBrandProfile.videoTitle}`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     loading="lazy"
@@ -1410,7 +1411,7 @@ export default function StorefrontPage({
                     Hiện chưa có video cụ thể được xác minh để nhúng.
                   </p>
                   <a
-                    href={selectedBrand.channelUrl}
+                    href={selectedBrandProfile.channelUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -1421,7 +1422,7 @@ export default function StorefrontPage({
 
               <a
                 className="store-brand-channel-link"
-                href={selectedBrand.channelUrl}
+                href={selectedBrandProfile.channelUrl}
                 target="_blank"
                 rel="noreferrer"
               >
