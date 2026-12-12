@@ -409,6 +409,48 @@
   transform: translate(3px, -2px);
 }
 
+.store-register-button {
+  min-height: 42px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  padding: 0 15px;
+
+  border: 1px solid var(--qmd-lime-dark);
+  border-radius: var(--qmd-radius);
+
+  background: var(--qmd-lime);
+  color: var(--qmd-ink);
+
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+
+  transition:
+    background var(--qmd-transition),
+    color var(--qmd-transition),
+    border-color var(--qmd-transition),
+    transform var(--qmd-transition);
+}
+
+.store-register-button span {
+  font-size: 15px;
+  transition: transform var(--qmd-transition);
+}
+
+.store-register-button:hover {
+  border-color: var(--qmd-ink);
+  background: var(--qmd-ink);
+  color: var(--qmd-white);
+}
+
+.store-register-button:hover span {
+  transform: rotate(90deg);
+}
+
 /* =========================================================
    5. HERO
 ========================================================= */
@@ -2292,6 +2334,13 @@
     font-size: 9px;
   }
 
+  .store-register-button {
+    min-height: 38px;
+    gap: 5px;
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
   /* Hero */
 
   .store-hero {
@@ -2763,6 +2812,12 @@
   }
 
   .store-login-button {
+    min-height: 36px;
+    padding: 0 7px;
+    font-size: 8px;
+  }
+
+  .store-register-button {
     min-height: 36px;
     padding: 0 7px;
     font-size: 8px;
