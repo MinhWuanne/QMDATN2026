@@ -649,6 +649,10 @@ async function updateProduct(id, input) {
                     },
                 },
             });
+        }, {
+            // Cập nhật sản phẩm có thể thay nhiều ảnh Product/Variant trong cùng transaction.
+            maxWait: 10000,
+            timeout: 30000,
         });
 
         // Transaction đã commit thành công mới xóa ảnh trên Cloudinary.
