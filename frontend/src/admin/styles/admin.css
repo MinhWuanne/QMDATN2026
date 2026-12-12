@@ -4237,7 +4237,7 @@ REUSE GUIDELINES
 .voucher-distribution-modal {
   width: min(680px, calc(100vw - 32px));
   max-width: 680px;
-  max-height: min( min(820px, calc(100vh - 40px)));
+  max-height: min(820px, calc(100vh - 40px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
