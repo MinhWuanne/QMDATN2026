@@ -655,6 +655,14 @@ export default function StorefrontPage({
             >
               Đăng nhập <span>↗</span>
             </button>
+
+            <button
+              type="button"
+              className="store-register-button"
+              onClick={() => onNavigate?.("/register")}
+            >
+              Đăng ký <span>＋</span>
+            </button>
           )}
         </div>
       </header>
