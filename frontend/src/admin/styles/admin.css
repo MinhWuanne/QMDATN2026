@@ -4230,6 +4230,27 @@ REUSE GUIDELINES
 @media(max-width:520px){.voucher-distribution-search{flex-direction:column}}
 
 
+
+/* Distribution dialog must sit above the page, not in document flow. */
+.voucher-page .catalog-modal-overlay {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 24px;
+  background: rgba(24, 24, 22, .48);
+  backdrop-filter: blur(3px);
+}
+
+@media (max-width: 620px) {
+  .voucher-page .catalog-modal-overlay {
+    padding: 10px;
+  }
+}
+
 /* =========================================================
    MEMBER REWARDS — PREMIUM VOUCHER DISTRIBUTION
    ========================================================= */
