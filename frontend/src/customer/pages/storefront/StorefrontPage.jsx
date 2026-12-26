@@ -45,10 +45,10 @@ const SPORTS = [
       "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=1000&q=85",
   },
   {
-    name: "Thể thao",
-    subtitle: "SPORTS & FITNESS",
-    description: "Thiết bị và phụ kiện cho lối sống năng động.",
-    keywords: [],
+    name: "Giày thể thao",
+    subtitle: "SPORTS FOOTWEAR",
+    description: "Khám phá các dòng giày dành cho vận động và luyện tập.",
+    keywords: ["giày thể thao", "giày"],
     image:
       "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000&q=85",
   },
@@ -639,8 +639,12 @@ export default function StorefrontPage({
             Pickleball
           </button>
 
-          <button onClick={() => onOpenSupport?.()}>
-            Liên hệ
+          <button
+            onClick={() =>
+              handleSportClick({ keywords: ["giày thể thao", "giày"] })
+            }
+          >
+            Giày thể thao
           </button>
         </nav>
 
