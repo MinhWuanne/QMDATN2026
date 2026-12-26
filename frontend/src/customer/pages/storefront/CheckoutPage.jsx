@@ -517,7 +517,7 @@ export default function CheckoutPage({
       <main className="checkout-page">
         <section className="checkout-success">
           <div className="checkout-success__icon">✓</div>
-          <p className="checkout-eyebrow">ORDER RECEIVED</p>
+          <p className="checkout-eyebrow">ĐÃ TIẾP NHẬN ĐƠN HÀNG</p>
           <h1>Đặt hàng thành công!</h1>
           <p>
             Đơn hàng COD của bạn đã được ghi nhận. Bạn có thể tiếp tục mua
@@ -554,7 +554,7 @@ export default function CheckoutPage({
     return (
       <main className="checkout-page">
         <section className="checkout-state">
-          <h1>Đang chuyển hướng tới trang thanh toán</h1>
+          <h1>Đang chuyển đến trang thanh toán</h1>
           <p>
             Đơn hàng của bạn đã được tạo thành công.
             Vui lòng chờ trong giây lát, hệ thống đang kết nối tới
@@ -601,7 +601,7 @@ export default function CheckoutPage({
       <div className="checkout-container">
         <header className="checkout-heading">
           <div>
-            <p className="checkout-eyebrow">SECURE CHECKOUT</p>
+            <p className="checkout-eyebrow">THANH TOÁN AN TOÀN</p>
             <h1>Thanh toán</h1>
             <p>Kiểm tra đơn hàng và thông tin nhận hàng của bạn.</p>
           </div>
@@ -768,7 +768,7 @@ export default function CheckoutPage({
 
                   <div className="checkout-voucher-wallet">
                     <div className="checkout-voucher-wallet__heading">
-                      <label htmlFor="checkout-voucher-search">Voucher của bạn</label>
+                      <label htmlFor="checkout-voucher-search">Mã ưu đãi của bạn</label>
                       <span>{ownedVouchers.length} mã</span>
                     </div>
 
