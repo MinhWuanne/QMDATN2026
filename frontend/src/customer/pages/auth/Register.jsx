@@ -68,7 +68,7 @@ export default function Register() {
 
   return (
     <AuthLayout
-      eyebrow="JOIN OUR COMMUNITY"
+      eyebrow="THAM GIA CỘNG ĐỒNG CỦA CHÚNG TÔI"
       title="Tạo tài khoản"
       description="Đăng ký để khám phá thế giới cầu lông."
       footer={
