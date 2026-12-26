@@ -102,6 +102,7 @@ function CustomerApp() {
   );
 
   const [cart, setCart] = useState(null);
+  const [cartAutoSelectVariantId, setCartAutoSelectVariantId] = useState(null);
   const [cartLoading, setCartLoading] = useState(false);
   const [cartError, setCartError] = useState("");
 
@@ -289,17 +290,22 @@ function CustomerApp() {
   }, [session?.accessToken, loadCustomerCart]);
 
   // Đồng bộ giỏ hàng sau Add to Cart, xóa hoặc cập nhật số lượng.
-  const handleCartChange = useCallback(async () => {
+  const handleCartChange = useCallback(async (preferredVariantId = null) => {
     if (!session?.accessToken) {
-      return;
+      return null;
     }
 
     setCartLoading(true);
 
     try {
-      await loadCustomerCart();
+      const updatedCart = await loadCustomerCart();
+      if (preferredVariantId) {
+        setCartAutoSelectVariantId(preferredVariantId);
+      }
+      return updatedCart;
     } catch {
       // Lỗi đã được hiển thị qua cartError.
+      return null;
     } finally {
       setCartLoading(false);
     }
@@ -570,6 +576,8 @@ function CustomerApp() {
         onSessionExpired={handleSessionExpired}
         onCartChange={setCart}
         onCheckout={handleCheckout}
+        initialSelectedVariantId={cartAutoSelectVariantId}
+        onInitialSelectionApplied={() => setCartAutoSelectVariantId(null)}
       />
     ) : path === "/checkout" ? (
       <CheckoutPage
