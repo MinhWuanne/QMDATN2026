@@ -508,12 +508,28 @@ export default function StorefrontPage({
   function handleCategoryClick(categoryName) {
     setActiveCategory(categoryName);
 
-    document
-      .querySelector(".store-products-section")
-      ?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+    requestAnimationFrame(() => {
+      document
+        .querySelector(".store-all-products-section")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    });
+  }
+
+  function handleAllProductsClick() {
+    setActiveCategory("Tất cả");
+    setSearch("");
+
+    requestAnimationFrame(() => {
+      document
+        .querySelector(".store-all-products-section")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    });
   }
 
   function handleResetFilters() {
@@ -607,7 +623,7 @@ export default function StorefrontPage({
             Trang chủ
           </button>
 
-          <button onClick={() => onNavigate?.("/products")}>
+          <button onClick={handleAllProductsClick}>
             Tất cả sản phẩm
           </button>
 
@@ -701,7 +717,14 @@ export default function StorefrontPage({
               <button
                 type="button"
                 className="store-primary-button"
-                onClick={() => onNavigate?.("/products")}
+                onClick={() =>
+                  document
+                    .querySelector(".store-featured-section")
+                    ?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    })
+                }
               >
                 KHÁM PHÁ SẢN PHẨM <span>↗</span>
               </button>
