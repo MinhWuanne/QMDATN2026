@@ -1300,7 +1300,7 @@ export default function AdminChatPage({
     <section className="admin-chat-page">
       <div className="admin-chat-heading">
         <div>
-          <span className="admin-chat-eyebrow">CUSTOMER SUPPORT</span>
+          <span className="admin-chat-eyebrow">HỖ TRỢ KHÁCH HÀNG</span>
           <h2>Hỗ trợ khách hàng</h2>
           <p>Quản lý và phản hồi các cuộc hội thoại từ khách hàng.</p>
         </div>
