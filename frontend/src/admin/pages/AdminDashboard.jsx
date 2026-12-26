@@ -13,7 +13,7 @@ const navigation = [
   {
     label: "TỔNG QUAN",
     items: [
-      { title: "Dashboard", path: "/admin", icon: "▦" },
+      { title: "Tổng quan", path: "/admin", icon: "▦" },
     ],
   },
   {
