@@ -48,8 +48,8 @@ function MemberFooter() {
       <strong>
         LAN ANH <span>SPORT</span>
       </strong>
-      <p>YOUR GAME. YOUR STYLE. YOUR EXPERIENCE.</p>
-      <small>© LAN ANH SPORT MEMBER CENTER</small>
+      <p>CUỘC CHƠI CỦA BẠN. PHONG CÁCH CỦA BẠN. TRẢI NGHIỆM CỦA BẠN.</p>
+      <small>© TRUNG TÂM THÀNH VIÊN LAN ANH SPORT</small>
     </footer>
   );
 }
@@ -105,7 +105,7 @@ export default function Dashboard({
         </div>
 
         <div className="member-sidebar-heading">
-          <span>MEMBER CENTER</span>
+          <span>TRUNG TÂM THÀNH VIÊN</span>
           <strong>Quản lý tài khoản</strong>
         </div>
 
@@ -113,7 +113,7 @@ export default function Dashboard({
           className="member-sidebar-nav"
           aria-label="Điều hướng tài khoản"
         >
-          <span className="member-sidebar-label">MENU CHÍNH</span>
+          <span className="member-sidebar-label">DANH MỤC CHÍNH</span>
 
           {navigation.map((item) => {
             const isActive = displayedSection === item.id;
@@ -171,7 +171,7 @@ export default function Dashboard({
         <header className="member-topbar">
           <div>
             <span className="member-topbar-eyebrow">
-              LAN ANH SPORT / MEMBER CENTER
+              LAN ANH SPORT / TRUNG TÂM THÀNH VIÊN
             </span>
             <h2>{currentSection?.label || "Tổng quan"}</h2>
           </div>
