@@ -302,28 +302,35 @@ export default function ProductDetailPage({
       return;
     }
 
-    if (quantity > availableQuantity) {
+    const buyNowQuantity = 1;
+
+    if (buyNowQuantity > availableQuantity) {
       setActionError("Số lượng vượt quá tồn kho hiện có.");
       return;
     }
 
+    setQuantity(buyNowQuantity);
     setBuying(true);
     setActionError("");
     setActionMessage("");
 
     try {
       try {
-        await addCustomerCartItem({ accessToken, variantId: selectedVariant.id, quantity });
+        await addCustomerCartItem({
+          accessToken,
+          variantId: selectedVariant.id,
+          quantity: buyNowQuantity,
+        });
       } catch (error) {
         if (error.status !== 401 || !onSessionRefresh) throw error;
         const nextSession = await onSessionRefresh();
         await addCustomerCartItem({
           accessToken: nextSession.accessToken,
           variantId: selectedVariant.id,
-          quantity,
+          quantity: buyNowQuantity,
         });
       }
-      await onCartChange?.();
+      await onCartChange?.(selectedVariant.id);
       onNavigate?.("/cart");
     } catch (err) {
       if (err.status === 401) onSessionExpired?.();
