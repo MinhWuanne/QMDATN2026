@@ -103,7 +103,7 @@ export default function VerifyEmail() {
 
   return (
     <AuthLayout
-      eyebrow="EMAIL VERIFICATION"
+      eyebrow="XÁC MINH EMAIL"
       title="Xác minh email"
       description={
         email
