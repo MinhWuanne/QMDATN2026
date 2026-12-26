@@ -680,7 +680,7 @@ export default function StorefrontPage({
             <h1>
               PLAY
               <br />
-              <span>YOUR</span>
+              <span>CỦA BẠN</span>
               <br />
               GAME.
             </h1>
