@@ -63,7 +63,7 @@ function MemberIdentity({ user }) {
       <div>
         <span>THÀNH VIÊN LAN ANH SPORT</span>
         <h3>{getMemberName(user)}</h3>
-        <small>Customer account</small>
+        <small>Tài khoản khách hàng</small>
       </div>
     </div>
   );
@@ -166,7 +166,7 @@ function MembershipCard({
           </p>
         </div>
 
-        <span className="member-section-count">MEMBER / 02</span>
+        <span className="member-section-count">THÀNH VIÊN / 02</span>
       </div>
 
       <div className="member-tier-card">
@@ -430,7 +430,7 @@ export default function CustomerOverview({
         <div className="member-welcome-mark" aria-hidden="true">
           <span>LAN ANH</span>
           <strong>SPORT</strong>
-          <small>YOUR GAME. YOUR STYLE.</small>
+          <small>CUỘC CHƠI CỦA BẠN. PHONG CÁCH CỦA BẠN.</small>
         </div>
       </section>
 
