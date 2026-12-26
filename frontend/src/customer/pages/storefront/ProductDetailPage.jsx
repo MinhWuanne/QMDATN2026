@@ -76,6 +76,10 @@ function getProductSpecifications(product, variant) {
       value: variant ? getVariantDescription(variant) : null,
     },
     {
+      label: "Kích cỡ",
+      value: variant?.attributes?.size || null,
+    },
+    {
       label: "Trọng lượng",
       value:
         variant?.weightGrams != null
@@ -100,7 +104,7 @@ export default function ProductDetailPage({
   onRequireLogin,
   onSessionRefresh,
   onSessionExpired,
-  onBuyNow,
+  onCartChange,
   onOpenSupport,
 }) {
   const [product, setProduct] = useState(null);
@@ -290,7 +294,7 @@ export default function ProductDetailPage({
     }
   }
 
-  function handleBuyNow() {
+  async function handleBuyNow() {
     if (!requireCustomer()) return;
 
     if (!selectedVariant || availableQuantity < 1) {
@@ -308,29 +312,22 @@ export default function ProductDetailPage({
     setActionMessage("");
 
     try {
-      const image =
-        selectedImage ||
-        images[0]?.imageUrl ||
-        "";
-
-      onBuyNow?.({
-        variantId: selectedVariant.id,
-        quantity,
-        product: {
-          name: product.name,
-          price: product.price,
-          images: image ? [{ imageUrl: image }] : [],
-        },
-        variant: {
-          name: selectedVariant.name || "",
-          attributes: selectedVariant.attributes || {},
-          sku: selectedVariant.sku || "",
-        },
-      });
+      try {
+        await addCustomerCartItem({ accessToken, variantId: selectedVariant.id, quantity });
+      } catch (error) {
+        if (error.status !== 401 || !onSessionRefresh) throw error;
+        const nextSession = await onSessionRefresh();
+        await addCustomerCartItem({
+          accessToken: nextSession.accessToken,
+          variantId: selectedVariant.id,
+          quantity,
+        });
+      }
+      await onCartChange?.();
+      onNavigate?.("/cart");
     } catch (err) {
-      setActionError(
-        err.message || "Không thể chuyển đến trang thanh toán."
-      );
+      if (err.status === 401) onSessionExpired?.();
+      setActionError(err.message || "Không thể thêm sản phẩm vào giỏ hàng.");
     } finally {
       setBuying(false);
     }
