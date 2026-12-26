@@ -163,8 +163,8 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
 
       <section className="catalog-hero">
         <div>
-          <span className="catalog-kicker">THE PERFORMANCE COLLECTION / 2026</span>
-          <h1>Find your<br /><em>next game.</em></h1>
+          <span className="catalog-kicker">BỘ SƯU TẬP HIỆU NĂNG / 2026</span>
+          <h1>Tìm kiếm<br /><em>trận đấu tiếp theo.</em></h1>
           <p>Trang bị phù hợp. Tập trung vào cuộc chơi.</p>
         </div>
         <span className="catalog-hero-index">01 — COLLECTION</span>
@@ -175,7 +175,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
       <section className="catalog-layout">
         <aside className="catalog-filter-panel">
           <div className="catalog-filter-heading">
-            <span>REFINE YOUR SEARCH</span>
+            <span>TÙY CHỈNH TÌM KIẾM</span>
             <button onClick={resetFilters}>Xóa tất cả</button>
           </div>
 
@@ -227,7 +227,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
         <div className="catalog-results">
           <div className="catalog-results-top">
             <div>
-              <span className="catalog-kicker">CURATED FOR YOUR GAME</span>
+              <span className="catalog-kicker">ĐƯỢC TUYỂN CHỌN CHO BẠN</span>
               <h2>{activeCategory?.name || "Tất cả sản phẩm"}</h2>
               <p>{pagination.total} sản phẩm được tìm thấy</p>
             </div>
@@ -244,7 +244,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
             </label>
           </div>
 
-          {loading ? <div className="catalog-state">ĐANG TẢI BỘ SƯU TẬP...</div> : error ? <div className="catalog-state is-error">{error}</div> : products.length ? (
+          {loading ? <div className="catalog-state">ĐANG TẢI SẢN PHẨM...</div> : error ? <div className="catalog-state is-error">{error}</div> : products.length ? (
             <div className="catalog-product-grid">
               {products.map((product) => {
                 const image = product.images?.find((item) => item.isPrimary)?.imageUrl || product.images?.[0]?.imageUrl;
@@ -253,7 +253,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
                   <article className="catalog-product-card" key={product.id}>
                     <button className="catalog-product-image" onClick={() => onNavigate?.("/products/" + encodeURIComponent(product.slug || product.id))}>
                       {image ? <img src={image} alt={product.name} loading="lazy" /> : <span>LAN ANH SPORTS</span>}
-                      {product.isFeatured && <b>FEATURED</b>}
+                      {product.isFeatured && <b>NỔI BẬT</b>}
                       {!available && <i>HẾT HÀNG</i>}
                     </button>
                     <div className="catalog-product-meta"><span>{product.brand?.name || product.category?.name || "SPORTS"}</span><span>{available ? "AVAILABLE" : "SOLD OUT"}</span></div>
@@ -263,7 +263,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
                 );
               })}
             </div>
-          ) : <div className="catalog-empty"><span>NO MATCHING PRODUCTS</span><h3>Chưa tìm thấy sản phẩm phù hợp.</h3><p>Hãy thay đổi từ khóa hoặc điều kiện lọc để tiếp tục khám phá.</p><button onClick={resetFilters}>ĐẶT LẠI BỘ LỌC</button></div>}
+          ) : <div className="catalog-empty"><span>KHÔNG TÌM THẤY SẢN PHẨM</span><h3>Chưa tìm thấy sản phẩm phù hợp.</h3><p>Hãy thay đổi từ khóa hoặc điều kiện lọc để tiếp tục khám phá.</p><button onClick={resetFilters}>XÓA BỘ LỌC</button></div>}
 
           {!loading && !error && pagination.totalPages > 1 && (
             <div className="catalog-pagination">
@@ -276,7 +276,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
           )}
         </div>
       </section>
-      <footer className="catalog-footer"><strong>LAN ANH SPORTS</strong><span>PLAY YOUR GAME.</span><button onClick={() => onOpenSupport?.()}>HỖ TRỢ KHÁCH HÀNG ↗</button></footer>
+      <footer className="catalog-footer"><strong>LAN ANH SPORTS</strong><span>CHƠI THEO CÁCH CỦA BẠN.</span><button onClick={() => onOpenSupport?.()}>HỖ TRỢ KHÁCH HÀNG ↗</button></footer>
     </main>
   );
 }
