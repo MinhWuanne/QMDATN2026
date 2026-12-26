@@ -839,8 +839,8 @@ export default function ProductManagementPage({
           <input
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Nhập tên sản phẩm hoặc mã SKU để tìm kiếm..."
-            aria-label="Tìm theo tên sản phẩm hoặc mã SKU"
+            placeholder="Nhập tên sản phẩm hoặc mã sản phẩm để tìm kiếm..."
+            aria-label="Tìm theo tên sản phẩm hoặc mã sản phẩm"
           />
 
           <button type="submit">Tìm kiếm</button>
