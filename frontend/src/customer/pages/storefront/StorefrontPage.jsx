@@ -536,22 +536,33 @@ export default function StorefrontPage({
       return;
     }
 
-    const matchedCategory = categories.find((category) =>
-      sport.keywords.some((keyword) =>
-        `${category.name} ${category.slug || ""}`.toLowerCase().includes(keyword)
-      )
-    );
+    const normalize = (value) =>
+      String(value || "")
+        .normalize("NFD")
+        .replace(/[\\u0300-\\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+    const matchedCategory = categories.find((category) => {
+      const categoryText = normalize(`${category.name} ${category.slug || ""}`);
+      return sport.keywords.some((keyword) =>
+        categoryText.includes(normalize(keyword))
+      );
+    });
+
+    setSearch("");
 
     if (matchedCategory) {
-      handleCategoryClick(matchedCategory.name);
-      return;
+      setActiveCategory(matchedCategory.name);
+    } else {
+      setActiveCategory("Tất cả");
+      setSearch(sport.keywords[0]);
     }
 
-    setActiveCategory("Tất cả");
-    setSearch(sport.keywords[0]);
     requestAnimationFrame(() => {
-      document.querySelector(".store-products-section")?.scrollIntoView({
-        behavior: "smooth", block: "start",
+      document.querySelector(".store-all-products-section")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
       });
     });
   }
