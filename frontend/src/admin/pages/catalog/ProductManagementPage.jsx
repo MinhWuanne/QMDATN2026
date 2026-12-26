@@ -546,7 +546,7 @@ export default function ProductManagementPage({
   async function handleAddVariant() {
     if (!editingItem || variantSaving) return;
 
-    // Kiểm tra các trường bắt buộc của Variant mới
+    // Kiểm tra các trường bắt buộc của biến thể mới
     if (
       !newVariant.name.trim() ||
       !newVariant.sku.trim() ||
@@ -1063,7 +1063,7 @@ export default function ProductManagementPage({
                 </label>
 
                 <label className="catalog-form-field">
-                  <span>Slug</span>
+                  <span>Đường dẫn sản phẩm</span>
                   <input
                     value={form.slug}
                     onChange={(event) =>
@@ -1231,7 +1231,7 @@ export default function ProductManagementPage({
                         </label>
 
                         <ImageGroupEditor
-                          title={`Ảnh Variant ${index + 1}`}
+                          title={`Ảnh biến thể ${index + 1}`}
                           images={variant.images || []}
                           disabled={saving}
                           onUpload={(files) => uploadImages("variant", files)}
@@ -1347,7 +1347,7 @@ export default function ProductManagementPage({
                         </div>
 
                         <ImageGroupEditor
-                          title={`Ảnh Variant: ${variant.name}`}
+                          title={`Ảnh biến thể: ${variant.name}`}
                           images={values.images || []}
                           disabled={saving || variantSaving || !variant.isActive}
                           onUpload={(files) => uploadImages("variant", files)}
