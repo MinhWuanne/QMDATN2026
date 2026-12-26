@@ -120,7 +120,7 @@ export default function CartPage({
             setCart(nextCart);
             onCartChange?.(nextCart);
         },
-        [onCartChange, initialSelectedVariantId, onInitialSelectionApplied]
+        [onCartChange, initialSelectedVariantId]
     );
 
     const requestWithRefresh = useCallback(
