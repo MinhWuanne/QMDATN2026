@@ -109,7 +109,6 @@ export default function CartPage({
                         )
                         : null;
 
-                    onInitialSelectionApplied?.();
                     return preferredItem ? [preferredItem.id] : nextIds;
                 }
 
@@ -166,6 +165,12 @@ export default function CartPage({
     useEffect(() => {
         loadCart();
     }, [loadCart]);
+
+    useEffect(() => {
+        if (cart && initialSelectedVariantId) {
+            onInitialSelectionApplied?.();
+        }
+    }, [cart, initialSelectedVariantId, onInitialSelectionApplied]);
 
     const handleQuantityChange = async (item, nextQuantity) => {
         const quantity = Number(nextQuantity);
