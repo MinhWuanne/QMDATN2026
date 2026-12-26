@@ -30,7 +30,7 @@ const CATEGORY_IMAGES = {
 const SPORTS = [
   {
     name: "Cầu lông",
-    subtitle: "BADMINTON",
+    subtitle: "CẦU LÔNG",
     description: "Trang bị dành cho tốc độ và sự chính xác.",
     keywords: ["cầu lông", "vợt cầu lông", "giày cầu lông"],
     image:
@@ -579,7 +579,7 @@ export default function StorefrontPage({
 
           <span className="store-logo-text">
             LAN ANH SPORTS
-            <small>PLAY YOUR GAME</small>
+            <small>CHƠI THEO CÁCH CỦA BẠN</small>
           </span>
         </a>
 
@@ -728,7 +728,7 @@ export default function StorefrontPage({
 
               <div>
                 <strong>LAN ANH</strong>
-                <span>Sports store</span>
+                <span>Cửa hàng thể thao</span>
               </div>
             </div>
           </div>
@@ -745,8 +745,8 @@ export default function StorefrontPage({
             <div className="store-hero-decoration">LAN ANH</div>
 
             <div className="store-hero-label">
-              <small>PERFORMANCE COLLECTION</small>
-              <strong>POWER YOUR GAME</strong>
+              <small>BỘ SƯU TẬP HIỆU NĂNG</small>
+              <strong>BỨT PHÁ CUỘC CHƠI</strong>
               <span>LAN ANH SPORTS / 2026</span>
             </div>
 
@@ -822,8 +822,8 @@ export default function StorefrontPage({
               />
               <span className="store-passion-overlay" />
               <span className="store-passion-content">
-                <small>01 / COURT PERFORMANCE</small>
-                <strong>BADMINTON</strong>
+                <small>01 / HIỆU NĂNG TRÊN SÂN</small>
+                <strong>CẦU LÔNG</strong>
                 <span>Cầu lông</span>
                 <em>
                   Khám phá trang bị <b>↗</b>
@@ -843,7 +843,7 @@ export default function StorefrontPage({
               />
               <span className="store-passion-overlay" />
               <span className="store-passion-content">
-                <small>02 / THE NEW GAME</small>
+                <small>02 / XU HƯỚNG MỚI</small>
                 <strong>PICKLEBALL</strong>
                 <span>Pickleball</span>
                 <em>
@@ -864,8 +864,8 @@ export default function StorefrontPage({
               />
               <span className="store-passion-overlay" />
               <span className="store-passion-content">
-                <small>03 / EVERYDAY PERFORMANCE</small>
-                <strong>APPAREL &amp; ACCESSORIES</strong>
+                <small>03 / NĂNG ĐỘNG MỖI NGÀY</small>
+                <strong>TRANG PHỤC &amp; PHỤ KIỆN</strong>
                 <span>Trang phục & phụ kiện</span>
                 <em>
                   Khám phá bộ sưu tập <b>↗</b>
@@ -1204,7 +1204,7 @@ export default function StorefrontPage({
         <section className="store-brands-section">
           <div className="store-brands-heading">
             <div>
-              <span className="store-section-eyebrow">OUR BRANDS</span>
+              <span className="store-section-eyebrow">THƯƠNG HIỆU CỦA CHÚNG TÔI</span>
               <h2>Thương hiệu tại Lan Anh Sport</h2>
               <p>
                 Khám phá câu chuyện và tinh thần của những thương hiệu
@@ -1212,7 +1212,7 @@ export default function StorefrontPage({
               </p>
             </div>
 
-            <span className="store-brands-count">BRAND STORIES / 03</span>
+            <span className="store-brands-count">CÂU CHUYỆN THƯƠNG HIỆU / 03</span>
           </div>
 
           <div className="store-brands-grid">
@@ -1246,7 +1246,7 @@ export default function StorefrontPage({
         {/* MEMBERSHIP */}
         <section className="store-promo-banner">
           <div>
-            <span>LAN ANH SPORTS MEMBERSHIP</span>
+            <span>THÀNH VIÊN LAN ANH SPORTS</span>
 
             <h2>Chơi hết mình. Nhận nhiều ưu đãi.</h2>
 
@@ -1323,7 +1323,7 @@ export default function StorefrontPage({
         {/* SUPPORT CTA */}
         <section className="store-support-section">
           <div>
-            <span>LAN ANH SPORTS CUSTOMER CARE</span>
+            <span>CHĂM SÓC KHÁCH HÀNG LAN ANH SPORTS</span>
             <h2>Bạn cần chúng tôi hỗ trợ?</h2>
             <p>
               Đội ngũ Lan Anh Sport sẵn sàng hỗ trợ bạn trong quá
@@ -1365,7 +1365,7 @@ export default function StorefrontPage({
             </button>
 
             <div className="store-brand-dialog-header">
-              <span>LAN ANH SPORTS / BRAND STORIES</span>
+              <span>LAN ANH SPORTS / CÂU CHUYỆN THƯƠNG HIỆU</span>
               <span>{selectedBrandProfile.country.toUpperCase()}</span>
             </div>
 
@@ -1399,8 +1399,8 @@ export default function StorefrontPage({
               </p>
 
               <div className="store-brand-video-heading">
-                <span>BRAND VIDEO</span>
-                <span>OFFICIAL CHANNEL</span>
+                <span>VIDEO THƯƠNG HIỆU</span>
+                <span>KÊNH CHÍNH THỨC</span>
               </div>
 
               {selectedBrandProfile.videoId ? (
@@ -1442,7 +1442,7 @@ export default function StorefrontPage({
 
             <div className="store-brand-dialog-footer">
               <span>LAN ANH SPORTS</span>
-              <span>PLAY YOUR GAME.</span>
+              <span>CHƠI THEO CÁCH CỦA BẠN.</span>
             </div>
           </section>
         </div>
@@ -1523,7 +1523,7 @@ export default function StorefrontPage({
             © 2026 LAN ANH SPORTS. ALL RIGHTS RESERVED.
           </span>
 
-          <span>PLAY YOUR GAME.</span>
+          <span>CHƠI THEO CÁCH CỦA BẠN.</span>
         </div>
       </footer>
     </div>
