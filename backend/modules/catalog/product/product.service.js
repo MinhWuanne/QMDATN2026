@@ -349,6 +349,7 @@ async function createProduct(input) {
                                 name: variant.name,
                                 sku: variant.sku,
                                 attributes: variant.attributes,
+                                weightGrams: variant.weightGrams ?? null,
 
                                 inventory: {
                                     create: {
