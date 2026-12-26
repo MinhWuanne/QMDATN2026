@@ -624,7 +624,7 @@ export default function VoucherManagementPage({
       </div>
 
       <div className="voucher-member-wallet-note">
-        <strong>Member Voucher Wallet</strong>
+        <strong>Ví mã ưu đãi thành viên</strong>
         <span>Voucher công khai hiển thị với mọi thành viên; voucher riêng chỉ xuất hiện trong ví của tài khoản được Admin phân phối. Hạn sử dụng và giới hạn lượt được kiểm tra lại tại bước thanh toán.</span>
       </div>
 
@@ -1235,7 +1235,7 @@ export default function VoucherManagementPage({
           <section className="catalog-modal voucher-distribution-modal" role="dialog" aria-modal="true" aria-labelledby="voucher-distribution-title">
             <div className="catalog-modal-header">
               <div>
-                <span className="catalog-eyebrow">MEMBER REWARDS</span>
+                <span className="catalog-eyebrow">ƯU ĐÃI THÀNH VIÊN</span>
                 <h3 id="voucher-distribution-title">Phân phối voucher {distributionVoucher.code}</h3>
               </div>
               <button type="button" className="catalog-modal-close" onClick={closeDistribution} disabled={distributionSaving} aria-label="Đóng">×</button>
