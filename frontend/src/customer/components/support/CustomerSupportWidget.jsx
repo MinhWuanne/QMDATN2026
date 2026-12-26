@@ -623,7 +623,7 @@ export default function CustomerSupportWidget({
             <button
                 className={`store-chat-fab ${isOpen ? "active" : ""}`}
                 onClick={handleChatClick}
-                aria-label="Chat hỗ trợ khách hàng"
+                aria-label="Trò chuyện hỗ trợ khách hàng"
                 title="Chat hỗ trợ"
             >
                 {isOpen ? "×" : "✉"}
@@ -639,7 +639,7 @@ export default function CustomerSupportWidget({
                         <div className="store-chat-panel-brand">
                             <div className="store-chat-panel-avatar">Q</div>
                             <div>
-                                <strong>LAN ANH SPORT SUPPORT</strong>
+                                <strong>HỖ TRỢ LAN ANH SPORT</strong>
                                 <small><span /> Đội ngũ hỗ trợ</small>
                             </div>
                         </div>
@@ -798,7 +798,7 @@ export default function CustomerSupportWidget({
                     {supportTab === "RETURN" && (
                         <div className="store-support-content">
                             <div className="store-support-intro">
-                                <span className="store-support-eyebrow">ORDER SUPPORT</span>
+                                <span className="store-support-eyebrow">HỖ TRỢ ĐƠN HÀNG</span>
                                 <h3>Đổi / Trả sản phẩm</h3>
                                 <p>
                                     Bạn có thể gửi yêu cầu hoàn tiền hoặc đổi sang phiên bản
@@ -1201,7 +1201,7 @@ export default function CustomerSupportWidget({
                     {supportTab === "PROFILE" && (
                         <div className="store-support-content">
                             <div className="store-support-intro">
-                                <span className="store-support-eyebrow">MEMBER PROFILE</span>
+                                <span className="store-support-eyebrow">HỒ SƠ THÀNH VIÊN</span>
                                 <h3>Yêu cầu cập nhật hồ sơ</h3>
                                 <p>
                                     Gửi yêu cầu thay đổi họ tên hoặc số điện thoại. Thông tin
