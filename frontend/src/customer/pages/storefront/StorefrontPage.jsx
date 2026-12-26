@@ -538,15 +538,22 @@ export default function StorefrontPage({
 
     const matchedCategory = categories.find((category) =>
       sport.keywords.some((keyword) =>
-        category.name.toLowerCase().includes(keyword)
+        `${category.name} ${category.slug || ""}`.toLowerCase().includes(keyword)
       )
     );
 
     if (matchedCategory) {
       handleCategoryClick(matchedCategory.name);
-    } else {
-      onNavigate?.("/products");
+      return;
     }
+
+    setActiveCategory("Tất cả");
+    setSearch(sport.keywords[0]);
+    requestAnimationFrame(() => {
+      document.querySelector(".store-products-section")?.scrollIntoView({
+        behavior: "smooth", block: "start",
+      });
+    });
   }
 
   // =========================================
@@ -600,7 +607,7 @@ export default function StorefrontPage({
           </button>
 
           <button
-            onClick={() => handleCategoryClick("Pickleball")}
+            onClick={() => handleSportClick({ keywords: ["pickleball"] })}
           >
             Pickleball
           </button>
