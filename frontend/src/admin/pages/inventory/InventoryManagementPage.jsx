@@ -601,7 +601,7 @@ export default function InventoryManagementPage({
             <option value="quantityOnHand">Tồn thực tế</option>
             <option value="reservedQuantity">Đã giữ</option>
             <option value="availableQuantity">Có thể bán</option>
-            <option value="sku">SKU</option>
+            <option value="sku">Mã SKU</option>
             <option value="productName">Tên sản phẩm</option>
           </select>
         </label>
