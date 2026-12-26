@@ -82,6 +82,7 @@ const variantSchema = z.object({
             .trim()
             .min(1, "Vui lòng nhập màu sắc")
             .max(50),
+        size: z.string().trim().max(50).optional(),
     }).strict(),
 
     images: productImagesSchema.optional(),
