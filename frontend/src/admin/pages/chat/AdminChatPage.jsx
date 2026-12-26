@@ -1337,7 +1337,7 @@ export default function AdminChatPage({
     <section className="admin-chat-page">
       <div className="admin-chat-heading">
         <div>
-          <span className="admin-chat-eyebrow">CUSTOMER SUPPORT</span>
+          <span className="admin-chat-eyebrow">CHĂM SÓC KHÁCH HÀNG</span>
           <h2>Hỗ trợ khách hàng</h2>
           <p>Quản lý và phản hồi các cuộc hội thoại từ khách hàng.</p>
         </div>
@@ -1919,7 +1919,7 @@ export default function AdminChatPage({
 
                               {selectedReturn.adminNote && (
                                 <div className="admin-chat-return-note">
-                                  <span>Ghi chú Admin</span>
+                                  <span>Ghi chú quản trị viên</span>
                                   <p>{selectedReturn.adminNote}</p>
                                 </div>
                               )}
@@ -2351,7 +2351,7 @@ export default function AdminChatPage({
 
                               {selectedProfileRequest.adminNote && (
                                 <div className="admin-chat-return-note">
-                                  <span>Ghi chú Admin</span>
+                                  <span>Ghi chú quản trị viên</span>
                                   <p>{selectedProfileRequest.adminNote}</p>
                                 </div>
                               )}
