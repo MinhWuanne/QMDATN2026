@@ -461,10 +461,10 @@ export default function MemberManagementPage({
       </div>
 
       <section className="member-loyalty-policy">
-        <div><span>LOYALTY PROGRAM</span><strong>Silver</strong><small>0 – 9.999.999 ₫</small></div>
-        <div><span>MEMBERSHIP TIER</span><strong>Gold</strong><small>10.000.000 – 29.999.999 ₫</small></div>
-        <div><span>PREMIUM TIER</span><strong>Platinum</strong><small>Từ 30.000.000 ₫</small></div>
-        <div><span>POINTS POLICY</span><strong>1 điểm / 10.000 ₫</strong><small>Tính theo chi tiêu hợp lệ sau hoàn tiền</small></div>
+        <div><span>CHƯƠNG TRÌNH KHÁCH HÀNG THÂN THIẾT</span><strong>Bạc</strong><small>0 – 9.999.999 ₫</small></div>
+        <div><span>HẠNG THÀNH VIÊN</span><strong>Vàng</strong><small>10.000.000 – 29.999.999 ₫</small></div>
+        <div><span>HẠNG CAO CẤP</span><strong>Bạch kim</strong><small>Từ 30.000.000 ₫</small></div>
+        <div><span>CHÍNH SÁCH TÍCH ĐIỂM</span><strong>1 điểm / 10.000 ₫</strong><small>Tính theo chi tiêu hợp lệ sau hoàn tiền</small></div>
       </section>
 
       {/* GLOBAL ERROR */}
@@ -972,7 +972,7 @@ export default function MemberManagementPage({
                   <div className="member-loyalty-admin">
                     <div>
                       <span>HẠNG HIỆN TẠI</span>
-                      <strong>{selectedMember.membership?.currentTier?.name || "Silver"}</strong>
+                      <strong>{selectedMember.membership?.currentTier?.name || "Bạc"}</strong>
                       <small>{selectedMember.membership?.currentTier?.key || "SILVER"}</small>
                     </div>
                     <div>
@@ -981,12 +981,12 @@ export default function MemberManagementPage({
                       <small>1 điểm / 10.000đ chi tiêu hợp lệ</small>
                     </div>
                     <div>
-                      <span>VOUCHER CÒN KHẢ DỤNG</span>
+                      <span>MÃ ƯU ĐÃI CÒN KHẢ DỤNG</span>
                       <strong>{(selectedMember.membership?.vouchers || []).filter((voucher) => voucher.isAvailable).length}</strong>
                       <small>Từ các chương trình đang hoạt động</small>
                     </div>
                     <div>
-                      <span>TIẾN ĐỘ HẠNG TIẾP THEO</span>
+                      <span>TIẾN ĐỘ LÊN HẠNG TIẾP THEO</span>
                       <strong>{selectedMember.membership?.isMaxTier ? "MAX" : formatCurrency(selectedMember.membership?.remainingAmount)}</strong>
                       <small>{selectedMember.membership?.nextTier?.name ? "Còn thiếu để lên " + selectedMember.membership.nextTier.name : "Đã đạt hạng cao nhất"}</small>
                     </div>
