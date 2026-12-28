@@ -567,8 +567,8 @@ export default function InventoryManagementPage({
             onChange={(event) =>
               setSearchInput(event.target.value)
             }
-            placeholder="Tìm theo tên sản phẩm hoặc SKU..."
-            aria-label="Tìm sản phẩm hoặc SKU"
+            placeholder="Nhập tên sản phẩm hoặc mã sản phẩm để tìm kiếm..."
+            aria-label="Tìm theo tên sản phẩm hoặc mã sản phẩm"
           />
 
           <button type="submit">Tìm kiếm</button>
@@ -601,7 +601,7 @@ export default function InventoryManagementPage({
             <option value="quantityOnHand">Tồn thực tế</option>
             <option value="reservedQuantity">Đã giữ</option>
             <option value="availableQuantity">Có thể bán</option>
-            <option value="sku">SKU</option>
+            <option value="sku">Mã sản phẩm</option>
             <option value="productName">Tên sản phẩm</option>
           </select>
         </label>
@@ -639,7 +639,7 @@ export default function InventoryManagementPage({
             <thead>
               <tr>
                 <th>Sản phẩm</th>
-                <th>SKU</th>
+                <th>Mã sản phẩm</th>
                 <th>Tồn thực tế</th>
                 <th>Đã giữ</th>
                 <th>Có thể bán</th>
@@ -850,7 +850,7 @@ export default function InventoryManagementPage({
               </strong>
 
               <span>
-                {selectedItem.variant?.name || "Biến thể"} · SKU:{" "}
+                {selectedItem.variant?.name || "Biến thể"} · Mã sản phẩm:{" "}
                 {selectedItem.variant?.sku || "—"}
               </span>
 
@@ -1036,7 +1036,7 @@ export default function InventoryManagementPage({
               </strong>
 
               <span>
-                {historyInventory.variant?.name || "Biến thể"} · SKU:{" "}
+                {historyInventory.variant?.name || "Biến thể"} · Mã sản phẩm:{" "}
                 {historyInventory.variant?.sku || "—"}
               </span>
 

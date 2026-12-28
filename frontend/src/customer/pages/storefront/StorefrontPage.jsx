@@ -45,10 +45,10 @@ const SPORTS = [
       "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=1000&q=85",
   },
   {
-    name: "Thể thao",
-    subtitle: "SPORTS & FITNESS",
-    description: "Thiết bị và phụ kiện cho lối sống năng động.",
-    keywords: [],
+    name: "Giày thể thao",
+    subtitle: "SPORTS FOOTWEAR",
+    description: "Khám phá các dòng giày dành cho vận động và luyện tập.",
+    keywords: ["giày thể thao", "giày"],
     image:
       "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000&q=85",
   },
@@ -508,12 +508,28 @@ export default function StorefrontPage({
   function handleCategoryClick(categoryName) {
     setActiveCategory(categoryName);
 
-    document
-      .querySelector(".store-products-section")
-      ?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+    requestAnimationFrame(() => {
+      document
+        .querySelector(".store-all-products-section")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    });
+  }
+
+  function handleAllProductsClick() {
+    setActiveCategory("Tất cả");
+    setSearch("");
+
+    requestAnimationFrame(() => {
+      document
+        .querySelector(".store-all-products-section")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    });
   }
 
   function handleResetFilters() {
@@ -536,17 +552,35 @@ export default function StorefrontPage({
       return;
     }
 
-    const matchedCategory = categories.find((category) =>
-      sport.keywords.some((keyword) =>
-        category.name.toLowerCase().includes(keyword)
-      )
-    );
+    const normalize = (value) =>
+      String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+    const matchedCategory = categories.find((category) => {
+      const categoryText = normalize(`${category.name} ${category.slug || ""}`);
+      return sport.keywords.some((keyword) =>
+        categoryText.includes(normalize(keyword))
+      );
+    });
+
+    setSearch("");
 
     if (matchedCategory) {
-      handleCategoryClick(matchedCategory.name);
+      setActiveCategory(matchedCategory.name);
     } else {
-      onNavigate?.("/products");
+      setActiveCategory("Tất cả");
+      setSearch(sport.keywords[0]);
     }
+
+    requestAnimationFrame(() => {
+      document.querySelector(".store-all-products-section")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
   }
 
   // =========================================
@@ -589,7 +623,7 @@ export default function StorefrontPage({
             Trang chủ
           </button>
 
-          <button onClick={() => onNavigate?.("/products")}>
+          <button onClick={handleAllProductsClick}>
             Tất cả sản phẩm
           </button>
 
@@ -600,13 +634,17 @@ export default function StorefrontPage({
           </button>
 
           <button
-            onClick={() => handleCategoryClick("Pickleball")}
+            onClick={() => handleSportClick({ keywords: ["pickleball"] })}
           >
             Pickleball
           </button>
 
-          <button onClick={() => onOpenSupport?.()}>
-            Liên hệ
+          <button
+            onClick={() =>
+              handleSportClick({ keywords: ["giày thể thao", "giày"] })
+            }
+          >
+            Giày thể thao
           </button>
         </nav>
 
@@ -683,7 +721,14 @@ export default function StorefrontPage({
               <button
                 type="button"
                 className="store-primary-button"
-                onClick={() => onNavigate?.("/products")}
+                onClick={() =>
+                  document
+                    .querySelector(".store-featured-section")
+                    ?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    })
+                }
               >
                 KHÁM PHÁ SẢN PHẨM <span>↗</span>
               </button>

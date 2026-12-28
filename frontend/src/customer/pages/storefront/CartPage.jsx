@@ -39,6 +39,8 @@ export default function CartPage({
     onSessionExpired,
     onCartChange,
     onCheckout,
+    initialSelectedVariantId = null,
+    onInitialSelectionApplied,
 }) {
     const [cart, setCart] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -101,7 +103,13 @@ export default function CartPage({
             setSelectedItemIds((previous) => {
                 // Chỉ tự chọn tất cả trong lần tải giỏ hàng đầu tiên.
                 if (previous === null) {
-                    return nextIds;
+                    const preferredItem = initialSelectedVariantId
+                        ? nextItems.find(
+                            (item) => item.variant?.id === initialSelectedVariantId
+                        )
+                        : null;
+
+                    return preferredItem ? [preferredItem.id] : nextIds;
                 }
 
                 // Giữ các lựa chọn còn tồn tại sau khi thêm, xóa
@@ -112,7 +120,7 @@ export default function CartPage({
             setCart(nextCart);
             onCartChange?.(nextCart);
         },
-        [onCartChange]
+        [onCartChange, initialSelectedVariantId]
     );
 
     const requestWithRefresh = useCallback(
@@ -157,6 +165,12 @@ export default function CartPage({
     useEffect(() => {
         loadCart();
     }, [loadCart]);
+
+    useEffect(() => {
+        if (cart && initialSelectedVariantId) {
+            onInitialSelectionApplied?.();
+        }
+    }, [cart, initialSelectedVariantId, onInitialSelectionApplied]);
 
     const handleQuantityChange = async (item, nextQuantity) => {
         const quantity = Number(nextQuantity);

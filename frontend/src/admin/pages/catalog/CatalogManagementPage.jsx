@@ -367,7 +367,7 @@ export default function CatalogManagementPage({
     <section className="catalog-page">
       <div className="catalog-page-heading">
         <div>
-          <span className="admin-eyebrow">CATALOG MANAGEMENT</span>
+          <span className="admin-eyebrow">QUẢN LÝ DANH MỤC</span>
           <h2>Quản lý {config.title.toLowerCase()}</h2>
           <p>
             Quản lý thông tin, trạng thái và dữ liệu {config.singular} của cửa
@@ -439,7 +439,7 @@ export default function CatalogManagementPage({
             <thead>
               <tr>
                 <th>{config.nameLabel}</th>
-                <th>Slug</th>
+                <th>Đường dẫn</th>
                 <th>{config.countLabel}</th>
                 <th>Trạng thái</th>
                 {type === "categories" && <th>Thứ tự</th>}
@@ -616,7 +616,7 @@ export default function CatalogManagementPage({
               </label>
 
               <label className="catalog-form-field">
-                <span>Slug</span>
+                <span>Đường dẫn danh mục</span>
                 <input
                   value={form.slug}
                   onChange={(event) => updateForm("slug", event.target.value)}

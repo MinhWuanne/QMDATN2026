@@ -878,7 +878,7 @@ export default function MemberManagementPage({
                     </div>
 
                     <div>
-                      <span>Email</span>
+                      <span>Địa chỉ email</span>
                       <strong>{selectedMember.email}</strong>
                     </div>
 

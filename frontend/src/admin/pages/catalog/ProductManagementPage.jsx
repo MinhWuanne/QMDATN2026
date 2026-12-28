@@ -7,6 +7,7 @@ const INITIAL_VARIANT = {
   name: "",
   sku: "",
   color: "",
+  size: "",
   weightGrams: "",
   images: [],
 };
@@ -54,6 +55,7 @@ function normalizeVariant(variant) {
     name: variant.name || "",
     sku: variant.sku || "",
     color: variant.attributes?.color || "",
+    size: variant.attributes?.size || "",
     weightGrams: variant.weightGrams ?? "",
     images: (variant.images || []).map((image) => ({ ...image })),
   };
@@ -486,6 +488,7 @@ export default function ProductManagementPage({
         sku: variant.sku.trim().toUpperCase(),
         attributes: {
           color: variant.color.trim(),
+          ...(variant.size.trim() ? { size: variant.size.trim() } : {}),
         },
         weightGrams: variant.weightGrams
           ? Number(variant.weightGrams)
@@ -543,7 +546,7 @@ export default function ProductManagementPage({
   async function handleAddVariant() {
     if (!editingItem || variantSaving) return;
 
-    // Kiểm tra các trường bắt buộc của Variant mới
+    // Kiểm tra các trường bắt buộc của biến thể mới
     if (
       !newVariant.name.trim() ||
       !newVariant.sku.trim() ||
@@ -561,6 +564,7 @@ export default function ProductManagementPage({
       sku: newVariant.sku.trim().toUpperCase(),
       attributes: {
         color: newVariant.color.trim(),
+        ...(newVariant.size.trim() ? { size: newVariant.size.trim() } : {}),
       },
       weightGrams: newVariant.weightGrams
         ? Number(newVariant.weightGrams)
@@ -593,7 +597,7 @@ export default function ProductManagementPage({
 
       setVariantForms(updatedForms);
       setNewVariant({ ...INITIAL_VARIANT });
-      setNotice("Đã thêm Variant.");
+      setNotice("Đã thêm biến thể.");
       await loadProducts();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -622,6 +626,7 @@ export default function ProductManagementPage({
       sku: variant.sku.trim().toUpperCase(),
       attributes: {
         color: variant.color.trim(),
+        ...(variant.size.trim() ? { size: variant.size.trim() } : {}),
       },
       weightGrams: variant.weightGrams
         ? Number(variant.weightGrams)
@@ -637,7 +642,7 @@ export default function ProductManagementPage({
         onSessionUpdate
       );
 
-      setNotice("Đã cập nhật Variant.");
+      setNotice("Đã cập nhật biến thể.");
       await loadProducts();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -676,7 +681,7 @@ export default function ProductManagementPage({
     if (!editingItem || variantSaving) return;
 
     const confirmed = window.confirm(
-      `Bạn có chắc muốn ngừng Variant "${variant.name}"?`
+      `Bạn có chắc muốn ngừng biến thể "${variant.name}"?`
     );
 
     if (!confirmed) return;
@@ -709,7 +714,7 @@ export default function ProductManagementPage({
       }
 
       setVariantForms(updatedForms);
-      setNotice("Đã ngừng Variant.");
+      setNotice("Đã ngừng biến thể.");
       await loadProducts();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -834,8 +839,8 @@ export default function ProductManagementPage({
           <input
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Tìm theo tên sản phẩm hoặc SKU..."
-            aria-label="Tìm sản phẩm"
+            placeholder="Nhập tên sản phẩm hoặc mã sản phẩm để tìm kiếm..."
+            aria-label="Tìm theo tên sản phẩm hoặc mã sản phẩm"
           />
 
           <button type="submit">Tìm kiếm</button>
@@ -863,7 +868,7 @@ export default function ProductManagementPage({
                 <th>Danh mục</th>
                 <th>Thương hiệu</th>
                 <th>Giá bán</th>
-                <th>Variants</th>
+                <th>Biến thể</th>
                 <th>Tồn khả dụng</th>
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
@@ -1011,7 +1016,7 @@ export default function ProductManagementPage({
             <div className="catalog-modal-header">
               <div>
                 <span className="admin-eyebrow">
-                  PRODUCT MANAGEMENT
+                  QUẢN LÝ SẢN PHẨM
                 </span>
 
                 <h2>
@@ -1058,7 +1063,7 @@ export default function ProductManagementPage({
                 </label>
 
                 <label className="catalog-form-field">
-                  <span>Slug</span>
+                  <span>Đường dẫn sản phẩm</span>
                   <input
                     value={form.slug}
                     onChange={(event) =>
@@ -1145,14 +1150,14 @@ export default function ProductManagementPage({
                       className="catalog-secondary-button"
                       onClick={addVariantField}
                     >
-                      ＋ Thêm Variant
+                      ＋ Thêm biến thể
                     </button>
                   </div>
 
                   {form.variants.map((variant, index) => (
                     <div className="product-variant-card" key={index}>
                       <div className="product-section-heading">
-                        <strong>Variant {index + 1}</strong>
+                        <strong>Biến thể {index + 1}</strong>
 
                         {form.variants.length > 1 && (
                           <button
@@ -1200,6 +1205,15 @@ export default function ProductManagementPage({
                         </label>
 
                         <label className="catalog-form-field">
+                          <span>Kích cỡ (nếu có)</span>
+                          <input
+                            value={variant.size}
+                            onChange={(event) => updateVariant(index, "size", event.target.value)}
+                            placeholder="Ví dụ: 39, 40, 41 hoặc XL"
+                          />
+                        </label>
+
+                        <label className="catalog-form-field">
                           <span>Trọng lượng (gram)</span>
                           <input
                             type="number"
@@ -1217,7 +1231,7 @@ export default function ProductManagementPage({
                         </label>
 
                         <ImageGroupEditor
-                          title={`Ảnh Variant ${index + 1}`}
+                          title={`Ảnh biến thể ${index + 1}`}
                           images={variant.images || []}
                           disabled={saving}
                           onUpload={(files) => uploadImages("variant", files)}
@@ -1231,7 +1245,7 @@ export default function ProductManagementPage({
 
               {editingItem && (
                 <div className="product-form-section">
-                  <h3>Quản lý Variants</h3>
+                  <h3>Quản lý biến thể</h3>
 
                   {(editingItem.variants || []).map((variant) => {
                     const values = variantForms[variant.id] || {};
@@ -1301,6 +1315,18 @@ export default function ProductManagementPage({
                           </label>
 
                           <label className="catalog-form-field">
+                            <span>Kích cỡ (nếu có)</span>
+                            <input
+                              value={values.size || ""}
+                              disabled={!variant.isActive}
+                              onChange={(event) => setVariantForms((current) => ({
+                                ...current,
+                                [variant.id]: { ...current[variant.id], size: event.target.value },
+                              }))}
+                            />
+                          </label>
+
+                          <label className="catalog-form-field">
                             <span>Trọng lượng (gram)</span>
                             <input
                               type="number"
@@ -1321,7 +1347,7 @@ export default function ProductManagementPage({
                         </div>
 
                         <ImageGroupEditor
-                          title={`Ảnh Variant: ${variant.name}`}
+                          title={`Ảnh biến thể: ${variant.name}`}
                           images={values.images || []}
                           disabled={saving || variantSaving || !variant.isActive}
                           onUpload={(files) => uploadImages("variant", files)}
@@ -1346,7 +1372,7 @@ export default function ProductManagementPage({
                                 handleUpdateVariant(variant.id)
                               }
                             >
-                              Lưu Variant
+                              Lưu biến thể
                             </button>
 
                             <button
@@ -1366,7 +1392,7 @@ export default function ProductManagementPage({
                   })}
 
                   <div className="product-variant-card">
-                    <strong>Thêm Variant mới</strong>
+                    <strong>Thêm biến thể mới</strong>
 
                     <label className="catalog-form-field">
                       <span>Tên biến thể *</span>
@@ -1433,7 +1459,7 @@ export default function ProductManagementPage({
                       disabled={variantSaving}
                       onClick={handleAddVariant}
                     >
-                      {variantSaving ? "Đang thêm..." : "Thêm Variant"}
+                      {variantSaving ? "Đang thêm..." : "Thêm biến thể"}
                     </button>
                   </div>
                 </div>
