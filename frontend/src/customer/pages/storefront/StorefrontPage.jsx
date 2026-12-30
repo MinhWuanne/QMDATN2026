@@ -41,7 +41,7 @@ const SPORTS = [
     name: "Pickleball",
     subtitle: "PICKLEBALL",
     description: "Khám phá những lựa chọn cho cuộc chơi mới.",
-    keywords: ["pickleball"],
+    keywords: ["vợt pickleball", "pickleball"],
     image:
       "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=1000&q=85",
   },
@@ -348,14 +348,24 @@ export default function StorefrontPage({
         featured: true,
       });
 
-      const categoryRequest = getCustomerCatalogCategories();
+      // Publish categories as soon as they are available, even if product
+      // requests are slow. Menu clicks never depend on the product requests.
+      void getCustomerCatalogCategories()
+        .then((result) => {
+          if (cancelled) return;
+          const items = Array.isArray(result?.data) ? result.data : [];
+          setCategories([
+            ALL_CATEGORY,
+            ...items.map((category) => ({
+              ...category,
+              imageUrl: getCategoryImage(category),
+            })),
+          ]);
+        })
+        .catch(() => {});
 
-      const [productResult, featuredResult, categoryResult] =
-        await Promise.allSettled([
-          productRequest,
-          featuredRequest,
-          categoryRequest,
-        ]);
+      const [productResult, featuredResult] =
+        await Promise.allSettled([productRequest, featuredRequest]);
 
       if (cancelled) return;
 
@@ -383,20 +393,6 @@ export default function StorefrontPage({
           featuredResult.reason?.message ||
           "Không thể tải sản phẩm nổi bật."
         );
-      }
-
-      if (categoryResult.status === "fulfilled") {
-        const items = Array.isArray(categoryResult.value?.data)
-          ? categoryResult.value.data
-          : [];
-
-        setCategories([
-          ALL_CATEGORY,
-          ...items.map((category) => ({
-            ...category,
-            imageUrl: getCategoryImage(category),
-          })),
-        ]);
       }
 
       setCatalogLoading(false);
@@ -507,8 +503,10 @@ export default function StorefrontPage({
       });
   }
 
-  function handleCategoryClick(categoryName) {
-    onNavigate?.(buildCatalogPath(categories, [categoryName]));
+  function handleCategoryClick(category) {
+    const params = new URLSearchParams();
+    if (category.id) params.set("categoryId", category.id);
+    onNavigate?.(params.size ? `/products?${params}` : "/products");
   }
 
   function handleResetFilters() {
@@ -578,7 +576,7 @@ export default function StorefrontPage({
           </button>
 
           <button
-            onClick={() => handleSportClick({ keywords: ["pickleball"] })}
+            onClick={() => handleSportClick({ keywords: ["vợt pickleball", "pickleball"] })}
           >
             Pickleball
           </button>
@@ -814,7 +812,7 @@ export default function StorefrontPage({
             <button
               type="button"
               className="store-passion-card passion-pickleball"
-              onClick={() => handleSportClick({ keywords: ["pickleball"] })}
+              onClick={() => handleSportClick({ keywords: ["vợt pickleball", "pickleball"] })}
             >
               <img
                 src="https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=1200&q=85"
@@ -888,7 +886,7 @@ export default function StorefrontPage({
                   key={category.id ?? category.name}
                   className={`store-category-card category-${index + 1}`}
                   onClick={() =>
-                    handleCategoryClick(category.name)
+                    handleCategoryClick(category)
                   }
                 >
                   <img

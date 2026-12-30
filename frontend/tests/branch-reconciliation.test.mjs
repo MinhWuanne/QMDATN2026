@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCatalogPath, findCatalogCategory } from "../src/customer/utils/catalog-navigation.js";
+import { buildCatalogPath, findCatalogCategory, resolveCatalogCategory } from "../src/customer/utils/catalog-navigation.js";
 import { getCartSelection, getBuyNowCartPath } from "../src/customer/utils/cart-selection.js";
 import { addCustomerCartItemWithRefresh } from "../src/customer/services/cart.service.js";
 
@@ -22,10 +22,18 @@ test("Sports shoes prefer the specific category; Vietnamese accents and slugs wo
   assert.equal(buildCatalogPath(categories, ["vot-cau-long"]), "/products?categoryId=badminton");
 });
 
-test("Unknown category falls back to catalog search; all products keeps the premium catalog", () => {
-  const url = new URL(buildCatalogPath(categories, ["quần áo"]), "https://example.test");
+test("Category clicks before loading preserve category intent, not search", () => {
+  const url = new URL(buildCatalogPath([], ["vợt pickleball", "pickleball"]), "https://example.test");
   assert.equal(url.pathname, "/products");
-  assert.equal(url.searchParams.get("search"), "quần áo");
+  assert.equal(url.searchParams.has("search"), false);
+  assert.deepEqual(url.searchParams.getAll("category"), ["vợt pickleball", "pickleball"]);
+  assert.equal(resolveCatalogCategory([], ["pickleball"], "loading").state, "loading");
+  assert.deepEqual(resolveCatalogCategory(categories, url.searchParams.getAll("category"), "ready"), {
+    state: "resolved", category: categories[2],
+  });
+  assert.equal(resolveCatalogCategory(categories, ["không có"], "ready").state, "not-found");
+  assert.equal(resolveCatalogCategory([], ["pickleball"], "error").state, "error");
+  assert.equal(resolveCatalogCategory([], [], "loading").state, "none");
   assert.equal(buildCatalogPath(categories), "/products");
 });
 

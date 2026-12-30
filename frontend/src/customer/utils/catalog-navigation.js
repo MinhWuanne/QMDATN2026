@@ -28,10 +28,25 @@ export function findCatalogCategory(categories, keywords) {
 
 export function buildCatalogPath(categories, keywords = []) {
   const category = findCatalogCategory(categories, keywords);
-  const search = keywords.find((keyword) => String(keyword || "").trim());
   const params = new URLSearchParams();
-  if (category) params.set("categoryId", category.id);
-  else if (search) params.set("search", search);
+  if (category) {
+    params.set("categoryId", category.id);
+  } else {
+    // Categories may still be loading on the storefront. Preserve the category
+    // intent and all aliases so the catalog can resolve the real ID later.
+    for (const keyword of keywords) {
+      if (String(keyword || "").trim()) params.append("category", keyword);
+    }
+  }
   const query = params.toString();
   return query ? "/products?" + query : "/products";
+}
+
+// Resolve category-only navigation without silently switching to text search.
+export function resolveCatalogCategory(categories, keywords, status) {
+  if (!keywords.length) return { state: "none", category: null };
+  if (status === "loading") return { state: "loading", category: null };
+  if (status === "error") return { state: "error", category: null };
+  const category = findCatalogCategory(categories, keywords);
+  return { state: category ? "resolved" : "not-found", category };
 }

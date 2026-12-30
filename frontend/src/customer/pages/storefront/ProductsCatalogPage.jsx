@@ -5,7 +5,7 @@ import {
   getCustomerCatalogProducts,
 } from "../../services/catalog.service.js";
 import "./products-catalog.css";
-import { findCatalogCategory } from "../../utils/catalog-navigation.js";
+import { resolveCatalogCategory } from "../../utils/catalog-navigation.js";
 
 const money = (value) => new Intl.NumberFormat("vi-VN").format(Number(value || 0)) + " ₫";
 
@@ -17,6 +17,7 @@ function readFilters(search = window.location.search) {
   return {
     search: params.get("search") || "",
     categoryId: params.get("categoryId") || "",
+    categoryKeywords: params.get("categoryId") ? [] : params.getAll("category").filter((value) => value.trim()),
     brandId: params.get("brandId") || "",
     minPrice: params.get("minPrice") || "",
     maxPrice: params.get("maxPrice") || "",
@@ -33,6 +34,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
   const [draft, setDraft] = useState(() => readFilters(locationSearch));
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [categoryStatus, setCategoryStatus] = useState("loading");
   const [brands, setBrands] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, total: 0, totalPages: 0, limit: 12 });
   const [loading, setLoading] = useState(true);
@@ -55,36 +57,59 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
 
   useEffect(() => {
     let active = true;
-    Promise.all([getCustomerCatalogCategories(), getCustomerCatalogBrands()])
-      .then(([categoryResult, brandResult]) => {
+    getCustomerCatalogCategories()
+      .then((result) => {
         if (!active) return;
-        setCategories(categoryResult.data || []);
-        setBrands(brandResult.data || []);
+        setCategories(Array.isArray(result.data) ? result.data : []);
+        setCategoryStatus("ready");
       })
+      .catch(() => { if (active) setCategoryStatus("error"); });
+    getCustomerCatalogBrands()
+      .then((result) => { if (active) setBrands(result.data || []); })
       .catch(() => {});
     return () => { active = false; };
   }, []);
 
+  const categoryKeywords = filters.categoryKeywords;
+  const pendingCategory = !filters.categoryId && categoryKeywords.length > 0;
+  const categoryResolution = resolveCatalogCategory(
+    categories, pendingCategory ? categoryKeywords : [], categoryStatus
+  );
+  const matchedCategory = categoryResolution.category;
+  const categoryNavigationError = categoryResolution.state === "error"
+    ? "Không thể tải danh mục sản phẩm. Vui lòng tải lại trang."
+    : categoryResolution.state === "not-found"
+      ? "Không tìm thấy danh mục phù hợp. Vui lòng chọn danh mục khác."
+      : "";
+
   useEffect(() => {
-    const categoryQuery = new URLSearchParams(locationSearch).get("category");
-    if (!categoryQuery || !categories.length) return;
-
-    const matched = findCatalogCategory(categories, [categoryQuery]);
-    if (!matched) return;
-
+    if (!matchedCategory) return;
     let active = true;
+
     queueMicrotask(() => {
       if (!active) return;
-      setFilters((current) => current.categoryId ? current : { ...current, categoryId: matched.id });
-      setDraft((current) => current.categoryId ? current : { ...current, categoryId: matched.id });
+      const params = new URLSearchParams(window.location.search);
+      // Do not overwrite a more recent navigation or manual filter selection.
+      if (params.has("categoryId") ||
+          JSON.stringify(params.getAll("category").filter((value) => value.trim())) !== JSON.stringify(categoryKeywords)) return;
+      params.delete("category");
+      params.set("categoryId", matchedCategory.id);
+      window.history.replaceState({}, "", window.location.pathname + "?" + params.toString() + window.location.hash);
+      setFilters((current) => current.categoryKeywords === categoryKeywords
+        ? { ...current, categoryId: matchedCategory.id, categoryKeywords: [] }
+        : current);
+      setDraft((current) => ({
+        ...current, categoryId: current.categoryId || matchedCategory.id, categoryKeywords: [],
+      }));
     });
 
-    return () => {
-      active = false;
-    };
-  }, [locationSearch, categories]);
+    return () => { active = false; };
+  }, [categoryKeywords, matchedCategory]);
 
   useEffect(() => {
+    // Wait for the requested category ID. Never send an unfiltered product
+    // request while a category URL is still being resolved.
+    if (filters.categoryKeywords.length && !filters.categoryId) return;
     let active = true;
 
     Promise.resolve()
@@ -121,7 +146,11 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
     setFilters(normalized);
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(normalized)) {
-      if (value !== "" && value !== false && value !== 1) params.set(key, String(value));
+      if (key === "categoryKeywords") {
+        if (!normalized.categoryId) value.forEach((keyword) => params.append("category", keyword));
+      } else if (value !== "" && value !== false && value !== 1) {
+        params.set(key, String(value));
+      }
     }
     const query = params.toString();
     window.history.replaceState({}, "", window.location.pathname + (query ? "?" + query : ""));
@@ -138,7 +167,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
   }
 
   function resetFilters() {
-    const clean = { search: "", categoryId: "", brandId: "", minPrice: "", maxPrice: "", color: "", variant: "", inStock: false, sort: "newest", page: 1 };
+    const clean = { search: "", categoryId: "", categoryKeywords: [], brandId: "", minPrice: "", maxPrice: "", color: "", variant: "", inStock: false, sort: "newest", page: 1 };
     setDraft(clean);
     applyFilters(clean);
   }
@@ -147,6 +176,8 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
     () => categories.find((item) => item.id === filters.categoryId),
     [categories, filters.categoryId]
   );
+
+  const categoryTitle = activeCategory?.name || (pendingCategory ? categoryKeywords[0] : "Tất cả sản phẩm");
 
   return (
     <main className="premium-catalog">
@@ -169,7 +200,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
         <span className="catalog-hero-index">01 — COLLECTION</span>
       </section>
 
-      <div className="catalog-breadcrumb">LAN ANH SPORTS <span>/</span> CỬA HÀNG <span>/</span> {activeCategory?.name || "TẤT CẢ SẢN PHẨM"}</div>
+      <div className="catalog-breadcrumb">LAN ANH SPORTS <span>/</span> CỬA HÀNG <span>/</span> {categoryTitle}</div>
 
       <section className="catalog-layout">
         <aside className="catalog-filter-panel">
@@ -185,8 +216,8 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
 
           <div className="catalog-filter-group">
             <h3>Danh mục</h3>
-            <button className={!draft.categoryId ? "selected" : ""} onClick={() => setDraft({ ...draft, categoryId: "" })}>Tất cả sản phẩm</button>
-            {categories.map((item) => <button key={item.id} className={draft.categoryId === item.id ? "selected" : ""} onClick={() => setDraft({ ...draft, categoryId: item.id })}>{item.name}</button>)}
+            <button className={!draft.categoryId && !draft.categoryKeywords.length ? "selected" : ""} onClick={() => setDraft({ ...draft, categoryId: "", categoryKeywords: [] })}>Tất cả sản phẩm</button>
+            {categories.map((item) => <button key={item.id} className={draft.categoryId === item.id ? "selected" : ""} onClick={() => setDraft({ ...draft, categoryId: item.id, categoryKeywords: [] })}>{item.name}</button>)}
           </div>
 
           <label className="catalog-field">
@@ -227,8 +258,8 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
           <div className="catalog-results-top">
             <div>
               <span className="catalog-kicker">ĐƯỢC TUYỂN CHỌN CHO BẠN</span>
-              <h2>{activeCategory?.name || "Tất cả sản phẩm"}</h2>
-              <p>{pagination.total} sản phẩm được tìm thấy</p>
+              <h2>{categoryTitle}</h2>
+              <p>{pendingCategory ? "Đang chọn danh mục" : `${pagination.total} sản phẩm được tìm thấy`}</p>
             </div>
             <label className="catalog-sort">
               <span>SẮP XẾP</span>
@@ -243,7 +274,9 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
             </label>
           </div>
 
-          {loading ? <div className="catalog-state">ĐANG TẢI SẢN PHẨM...</div> : error ? <div className="catalog-state is-error">{error}</div> : products.length ? (
+          {categoryNavigationError ? (
+            <div className="catalog-empty"><p>{categoryNavigationError}</p><button onClick={resetFilters}>XÓA BỘ LỌC</button></div>
+          ) : pendingCategory || loading ? <div className="catalog-state">{pendingCategory ? "ĐANG TẢI DANH MỤC..." : "ĐANG TẢI SẢN PHẨM..."}</div> : error ? <div className="catalog-state is-error">{error}</div> : products.length ? (
             <div className="catalog-product-grid">
               {products.map((product) => {
                 const image = product.images?.find((item) => item.isPrimary)?.imageUrl || product.images?.[0]?.imageUrl;
@@ -264,7 +297,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
             </div>
           ) : <div className="catalog-empty"><span>KHÔNG TÌM THẤY SẢN PHẨM</span><h3>Chưa tìm thấy sản phẩm phù hợp.</h3><p>Hãy thay đổi từ khóa hoặc điều kiện lọc để tiếp tục khám phá.</p><button onClick={resetFilters}>XÓA BỘ LỌC</button></div>}
 
-          {!loading && !error && pagination.totalPages > 1 && (
+          {!pendingCategory && !loading && !error && pagination.totalPages > 1 && (
             <div className="catalog-pagination">
               <span>TRANG {pagination.page} / {pagination.totalPages}</span>
               <div>
