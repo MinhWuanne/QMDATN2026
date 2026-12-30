@@ -406,7 +406,7 @@ export default function CartPage({
 
                                             {variant.sku && (
                                                 <p className="cart-item__sku">
-                                                    SKU: {variant.sku}
+                                                    Mã sản phẩm: {variant.sku}
                                                 </p>
                                             )}
 

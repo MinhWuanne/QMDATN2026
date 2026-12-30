@@ -585,7 +585,7 @@ export default function CustomerSupportWidget({
             item?.variantName || item?.variant?.name || "";
         const sku = item?.sku || item?.variant?.sku || "";
 
-        return [productName, variantName, sku ? `SKU: ${sku}` : ""]
+        return [productName, variantName, sku ? `Mã sản phẩm: ${sku}` : ""]
             .filter(Boolean)
             .join(" · ");
     }

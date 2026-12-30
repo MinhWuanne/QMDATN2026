@@ -69,7 +69,7 @@ function getProductSpecifications(product, variant) {
       value: product.category?.name,
     },
     {
-      label: "Mã SKU",
+      label: "Mã sản phẩm",
       value: variant?.sku,
     },
     {
