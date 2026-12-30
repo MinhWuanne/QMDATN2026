@@ -146,3 +146,24 @@ export function clearCustomerCart(accessToken) {
     method: "DELETE",
   });
 }
+
+/** Add the chosen variant/quantity, retrying once only after an expired token. */
+export async function addCustomerCartItemWithRefresh({
+  accessToken,
+  variantId,
+  quantity,
+  onSessionRefresh,
+}) {
+  try {
+    return await addCustomerCartItem({ accessToken, variantId, quantity });
+  } catch (error) {
+    if (error.status !== 401 || !onSessionRefresh) throw error;
+    const nextSession = await onSessionRefresh();
+    if (!nextSession?.accessToken) throw error;
+    return addCustomerCartItem({
+      accessToken: nextSession.accessToken,
+      variantId,
+      quantity,
+    });
+  }
+}

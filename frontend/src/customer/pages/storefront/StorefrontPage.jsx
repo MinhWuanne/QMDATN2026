@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import "./storefront.css";
 
 import heroImage from "../../../assets/hero.png";
+import { buildCatalogPath } from "../../utils/catalog-navigation.js";
 
 import {
   getCustomerCatalogProducts,
@@ -45,12 +46,11 @@ const SPORTS = [
       "https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=1000&q=85",
   },
   {
-    name: "Thể thao",
-    subtitle: "SPORTS & FITNESS",
-    description: "Thiết bị và phụ kiện cho lối sống năng động.",
-    keywords: [],
-    image:
-      "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000&q=85",
+    name: "Giày thể thao",
+    subtitle: "GIÀY THỂ THAO",
+    description: "Khám phá các dòng giày dành cho vận động và luyện tập.",
+    keywords: ["giày thể thao", "giày"],
+    image: CATEGORY_IMAGES.shoes,
   },
 ];
 
@@ -508,12 +508,7 @@ export default function StorefrontPage({
   }
 
   function handleCategoryClick(categoryName) {
-    setSearch("");
-    setSelectedBrand("");
-    setSelectedPrice("all");
-    setSortOrder("newest");
-    setActiveCategory(categoryName);
-    scrollToProductList();
+    onNavigate?.(buildCatalogPath(categories, [categoryName]));
   }
 
   function handleResetFilters() {
@@ -529,26 +524,7 @@ export default function StorefrontPage({
   }
 
   function handleSportClick(sport) {
-    const keywords = (sport.keywords || []).map((keyword) =>
-      String(keyword).toLocaleLowerCase("vi")
-    );
-
-    const matchedCategory = categories.find((category) => {
-      const categoryName = String(category.name || "").toLocaleLowerCase("vi");
-      return keywords.some((keyword) => categoryName.includes(keyword));
-    });
-
-    if (matchedCategory) {
-      handleCategoryClick(matchedCategory.name);
-      return;
-    }
-
-    setActiveCategory("Tất cả");
-    setSelectedBrand("");
-    setSelectedPrice("all");
-    setSortOrder("newest");
-    setSearch(keywords[0] || "");
-    scrollToProductList();
+    onNavigate?.(buildCatalogPath(categories, sport.keywords || []));
   }
 
   // =========================================
@@ -596,15 +572,19 @@ export default function StorefrontPage({
           </button>
 
           <button
-            onClick={() => handleCategoryClick("Vợt cầu lông")}
+            onClick={() => handleSportClick({ keywords: ["vợt cầu lông", "cầu lông"] })}
           >
             Cầu lông
           </button>
 
           <button
-            onClick={() => handleCategoryClick("Pickleball")}
+            onClick={() => handleSportClick({ keywords: ["pickleball"] })}
           >
             Pickleball
+          </button>
+
+          <button onClick={() => handleSportClick({ keywords: ["giày thể thao", "giày"] })}>
+            Giày thể thao
           </button>
 
           <button onClick={() => onOpenSupport?.()}>

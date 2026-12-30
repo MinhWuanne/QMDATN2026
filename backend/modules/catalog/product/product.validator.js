@@ -68,7 +68,7 @@ const variantImagesUpdateSchema = z.array(
 const variantSchema = z.object({
     name: z.string()
         .trim()
-        .min(1, "Vui lòng nhập tên màu")
+        .min(1, "Vui lòng nhập tên biến thể")
         .max(150),
 
     sku: z.string()
@@ -82,6 +82,7 @@ const variantSchema = z.object({
             .trim()
             .min(1, "Vui lòng nhập màu sắc")
             .max(50),
+        size: z.string().trim().max(50).optional(),
     }).strict(),
 
     images: productImagesSchema.optional(),
@@ -146,7 +147,7 @@ const productCreateSchema = z.object({
     isFeatured: z.boolean().optional(),
 
     variants: z.array(variantSchema)
-        .min(1, "Sản phẩm phải có ít nhất một biến thể màu"),
+        .min(1, "Sản phẩm phải có ít nhất một biến thể"),
 }).strict();
 
 // ==========================================

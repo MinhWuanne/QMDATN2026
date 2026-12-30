@@ -69,7 +69,7 @@ export default function AdminLogin({ onLogin }) {
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="admin@example.com"
+              placeholder="Email quản trị"
               autoComplete="username"
               maxLength={255}
               required

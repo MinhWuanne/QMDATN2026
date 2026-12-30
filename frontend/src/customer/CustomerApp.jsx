@@ -110,9 +110,6 @@ function CustomerApp() {
   // Lưu CartItem ID được chọn khi chuyển từ Cart sang Checkout.
   const [checkoutCartItemIds, setCheckoutCartItemIds] = useState([]);
 
-  // Lưu thông tin sản phẩm được chọn khi chuyển từ Product Detail sang Checkout.
-  const [checkoutBuyNow, setCheckoutBuyNow] = useState(null);
-
   const [loginPromptOpen, setLoginPromptOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
 
@@ -305,23 +302,6 @@ function CustomerApp() {
     };
   }, [sessionAccessToken, loadCustomerCart]);
 
-  // Đồng bộ giỏ hàng sau Add to Cart, xóa hoặc cập nhật số lượng.
-  const handleCartChange = useCallback(async () => {
-    if (!session?.accessToken) {
-      return;
-    }
-
-    setCartLoading(true);
-
-    try {
-      await loadCustomerCart();
-    } catch {
-      // Lỗi đã được hiển thị qua cartError.
-    } finally {
-      setCartLoading(false);
-    }
-  }, [session?.accessToken, loadCustomerCart]);
-
   // Nhận danh sách CartItem ID từ CartPage và chuyển sang Checkout.
   const handleCheckout = useCallback(
     (cartItemIds) => {
@@ -341,27 +321,7 @@ function CustomerApp() {
         return;
       }
 
-      setCheckoutBuyNow(null);
       setCheckoutCartItemIds(validCartItemIds);
-      navigate("/checkout");
-    },
-    [navigate]
-  );
-
-  const handleBuyNow = useCallback(
-    (item) => {
-      if (
-        !item ||
-        typeof item.variantId !== "string" ||
-        !item.variantId.trim() ||
-        !Number.isInteger(item.quantity) ||
-        item.quantity < 1
-      ) {
-        return;
-      }
-
-      setCheckoutCartItemIds([]);
-      setCheckoutBuyNow(item);
       navigate("/checkout");
     },
     [navigate]
@@ -590,12 +550,13 @@ function CustomerApp() {
         onRequireLogin={handleRequireLogin}
         onSessionRefresh={handleSessionRefresh}
         onSessionExpired={handleSessionExpired}
-        onCartChange={handleCartChange}
-        onBuyNow={handleBuyNow}
+        onCartChange={setCart}
         onOpenSupport={() => setSupportOpen(true)}
       />
     ) : path === "/cart" ? (
       <CartPage
+        key={locationSearch}
+        initialSelectedVariantId={new URLSearchParams(locationSearch).get("variantId")}
         accessToken={session.accessToken}
         onNavigate={navigate}
         onSessionRefresh={handleSessionRefresh}
@@ -607,15 +568,11 @@ function CustomerApp() {
       <CheckoutPage
         accessToken={session.accessToken}
         selectedCartItemIds={checkoutCartItemIds}
-        buyNowItem={checkoutBuyNow}
         onNavigate={navigate}
         onSessionRefresh={handleSessionRefresh}
         onSessionExpired={handleSessionExpired}
         onCartChange={setCart}
-        onOrderCreated={() => {
-          setCheckoutCartItemIds([]);
-          setCheckoutBuyNow(null);
-        }}
+        onOrderCreated={() => setCheckoutCartItemIds([])}
       />
     ) : (
       <StorefrontPage

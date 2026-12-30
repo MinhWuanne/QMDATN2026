@@ -7,6 +7,7 @@ import {
     clearCustomerCart,
 } from "../../services/cart.service";
 import "./cart-page.css";
+import { getCartSelection } from "../../utils/cart-selection.js";
 
 function formatPrice(value) {
     return new Intl.NumberFormat("vi-VN", {
@@ -39,6 +40,7 @@ export default function CartPage({
     onSessionExpired,
     onCartChange,
     onCheckout,
+    initialSelectedVariantId = null,
 }) {
     const [cart, setCart] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -96,23 +98,14 @@ export default function CartPage({
     const publishCart = useCallback(
         (nextCart) => {
             const nextItems = nextCart?.items || [];
-            const nextIds = nextItems.map((item) => item.id);
-
-            setSelectedItemIds((previous) => {
-                // Chỉ tự chọn tất cả trong lần tải giỏ hàng đầu tiên.
-                if (previous === null) {
-                    return nextIds;
-                }
-
-                // Giữ các lựa chọn còn tồn tại sau khi thêm, xóa
-                // hoặc cập nhật sản phẩm trong giỏ hàng.
-                return previous.filter((id) => nextIds.includes(id));
-            });
+            setSelectedItemIds((previous) =>
+                getCartSelection(nextItems, previous, initialSelectedVariantId)
+            );
 
             setCart(nextCart);
             onCartChange?.(nextCart);
         },
-        [onCartChange]
+        [onCartChange, initialSelectedVariantId]
     );
 
     const requestWithRefresh = useCallback(
