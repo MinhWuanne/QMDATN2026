@@ -70,7 +70,7 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout
-      eyebrow="SECURE YOUR ACCOUNT"
+      eyebrow="BẢO MẬT TÀI KHOẢN"
       title={completed ? "Đổi mật khẩu thành công" : "Đặt lại mật khẩu"}
       description={
         completed

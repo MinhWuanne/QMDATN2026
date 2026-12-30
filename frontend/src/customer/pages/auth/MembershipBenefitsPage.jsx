@@ -69,19 +69,19 @@ export default function MembershipBenefitsPage({ accessToken, onSessionRefresh, 
   return (
     <section className="membership-page">
       <header className="membership-page-heading">
-        <div><span>LAN ANH SPORTS / LOYALTY PROGRAM</span><h2>Quyền lợi thành viên</h2><p>Đặc quyền được tích lũy từ hành trình mua sắm của bạn.</p></div>
-        <span className="membership-live-label">MEMBER BENEFITS</span>
+        <div><span>LAN ANH SPORTS / CHƯƠNG TRÌNH KHÁCH HÀNG THÂN THIẾT</span><h2>Quyền lợi thành viên</h2><p>Đặc quyền được tích lũy từ hành trình mua sắm của bạn.</p></div>
+        <span className="membership-live-label">QUYỀN LỢI THÀNH VIÊN</span>
       </header>
 
       <div className={`membership-tier-card tier-${membership.currentTier?.key?.toLowerCase() || "silver"}`}>
         <div className="membership-tier-copy">
-          <span>YOUR MEMBERSHIP LEVEL</span>
+          <span>HẠNG THÀNH VIÊN CỦA BẠN</span>
           <h3>{membership.currentTier?.name || "Silver"}</h3>
           <p>Hạng thành viên được xác định dựa trên chi tiêu hợp lệ từ các đơn hàng hoàn tất.</p>
           <div className="membership-tier-progress"><span style={{ width: `${membership.progress || 0}%` }} /></div>
           <small>{membership.isMaxTier ? "Bạn đang ở hạng cao nhất." : `Còn ${money(membership.remainingAmount)} để đạt ${membership.nextTier?.name}.`}</small>
         </div>
-        <div className="membership-tier-stamp"><span>LA</span><strong>{membership.currentTier?.key || "SILVER"}</strong><small>SPORTS MEMBER</small></div>
+        <div className="membership-tier-stamp"><span>LA</span><strong>{membership.currentTier?.key || "SILVER"}</strong><small>THÀNH VIÊN THỂ THAO</small></div>
       </div>
 
       <div className="membership-metrics">
@@ -91,14 +91,14 @@ export default function MembershipBenefitsPage({ accessToken, onSessionRefresh, 
       </div>
 
       <section className="membership-section">
-        <div className="membership-section-heading"><div><span>EXCLUSIVE PRIVILEGES</span><h3>Đặc quyền của bạn</h3></div></div>
+        <div className="membership-section-heading"><div><span>ĐẶC QUYỀN DÀNH RIÊNG</span><h3>Đặc quyền của bạn</h3></div></div>
         <div className="membership-benefit-grid">
           {(membership.benefits || []).map((benefit) => <article key={benefit.title}><span className="membership-benefit-mark">✦</span><div><strong>{benefit.title}</strong><p>{benefit.description}</p></div><small>{benefit.status === "ACTIVE" ? "ĐANG ÁP DỤNG" : "SẮP RA MẮT"}</small></article>)}
         </div>
       </section>
 
       <section className="membership-section">
-        <div className="membership-section-heading"><div><span>YOUR REWARDS</span><h3>Ví voucher</h3><p>Voucher công khai và voucher riêng được Admin cấp trực tiếp cho tài khoản của bạn. Điều kiện sử dụng được xác thực khi thanh toán.</p></div><strong>{(membership.vouchers || []).filter((voucher) => voucher.isAvailable).length} MÃ CÓ THỂ DÙNG</strong></div>
+        <div className="membership-section-heading"><div><span>ƯU ĐÃI CỦA BẠN</span><h3>Ví voucher</h3><p>Voucher công khai và voucher riêng được Admin cấp trực tiếp cho tài khoản của bạn. Điều kiện sử dụng được xác thực khi thanh toán.</p></div><strong>{(membership.vouchers || []).filter((voucher) => voucher.isAvailable).length} MÃ CÓ THỂ DÙNG</strong></div>
         {error && <div className="membership-error" role="alert">{error}</div>}
         {membership.vouchers?.length ? <div className="membership-voucher-grid">
           {membership.vouchers.map((voucher) => <article className={`membership-voucher ${voucher.isAvailable ? "is-available" : "is-unavailable"}`} key={voucher.id}>

@@ -390,7 +390,7 @@ export default function CartPage({
                                                     loading="lazy"
                                                 />
                                             ) : (
-                                                <span>PRODUCT</span>
+                                                <span>SẢN PHẨM</span>
                                             )}
                                         </div>
 

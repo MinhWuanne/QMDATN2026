@@ -633,7 +633,7 @@ export default function ProductDetailPage({
         <div className="product-detail-support-icon">🏸</div>
 
         <div className="product-detail-support-content">
-          <span>LAN ANH SPORT SUPPORT</span>
+          <span>HỖ TRỢ LAN ANH SPORT</span>
           <h3>Bạn cần tư vấn lựa chọn sản phẩm?</h3>
           <p>
             Liên hệ với chúng tôi để được hỗ trợ tìm hiểu sản phẩm

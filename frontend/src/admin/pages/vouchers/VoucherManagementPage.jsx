@@ -172,7 +172,7 @@ function validateForm(form, isCreate, hasUsage) {
     if (!form.code.trim()) return "Vui lòng nhập mã Voucher.";
 
     if (!/^[A-Z0-9_-]{1,50}$/i.test(form.code.trim())) {
-      return "Mã Voucher chỉ được chứa chữ cái, số, dấu gạch ngang và gạch dưới; tối đa 50 ký tự.";
+      return "Mã ưu đãi chỉ được chứa chữ cái, số, dấu gạch ngang và gạch dưới; tối đa 50 ký tự.";
     }
 
     const discountValue = Number(form.discountValue);
@@ -610,7 +610,7 @@ export default function VoucherManagementPage({
       <div className="catalog-page-heading">
         <div>
           <span className="catalog-eyebrow">QUẢN LÝ BÁN HÀNG</span>
-          <h2>Voucher</h2>
+          <h2>Mã ưu đãi</h2>
           <p>Quản lý mã giảm giá và chương trình ưu đãi.</p>
         </div>
 
@@ -624,8 +624,8 @@ export default function VoucherManagementPage({
       </div>
 
       <div className="voucher-member-wallet-note">
-        <strong>Member Voucher Wallet</strong>
-        <span>Voucher công khai hiển thị với mọi thành viên; voucher riêng chỉ xuất hiện trong ví của tài khoản được Admin phân phối. Hạn sử dụng và giới hạn lượt được kiểm tra lại tại bước thanh toán.</span>
+        <strong>Ví mã ưu đãi thành viên</strong>
+        <span>Mã ưu đãi công khai hiển thị với mọi thành viên; mã ưu đãi riêng chỉ xuất hiện trong ví của tài khoản được Admin phân phối. Hạn sử dụng và giới hạn lượt được kiểm tra lại tại bước thanh toán.</span>
       </div>
 
       {notice && (
@@ -644,7 +644,7 @@ export default function VoucherManagementPage({
 
       <div className="voucher-summary">
         <div className="voucher-summary-card">
-          <span>Tổng Voucher</span>
+          <span>Tổng mã ưu đãi</span>
           <strong>{pagination.total}</strong>
         </div>
         <div className="voucher-summary-card">
@@ -656,7 +656,7 @@ export default function VoucherManagementPage({
       <div className="catalog-table-card voucher-table-card">
         <div className="catalog-table-heading">
           <div>
-            <h3>Danh sách Voucher</h3>
+            <h3>Danh sách mã ưu đãi</h3>
             <span>Tra cứu và quản lý mã giảm giá</span>
           </div>
         </div>
@@ -665,7 +665,7 @@ export default function VoucherManagementPage({
           <form className="catalog-search" onSubmit={submitSearch}>
             <input
               type="search"
-              placeholder="Tìm theo mã hoặc mô tả Voucher..."
+              placeholder="Tìm theo mã hoặc mô tả mã ưu đãi..."
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
             />
@@ -724,7 +724,7 @@ export default function VoucherManagementPage({
           <table className="catalog-table voucher-table">
             <thead>
               <tr>
-                <th>Voucher</th>
+                <th>Mã ưu đãi</th>
                 <th>Giảm giá</th>
                 <th>Thời hạn</th>
                 <th>Lượt sử dụng</th>
@@ -747,8 +747,8 @@ export default function VoucherManagementPage({
                 <tr>
                   <td colSpan="6">
                     <div className="catalog-table-state">
-                      <strong>Chưa có Voucher</strong>
-                      <span>Không tìm thấy Voucher phù hợp.</span>
+                      <strong>Chưa có mã ưu đãi</strong>
+                      <span>Không tìm thấy mã ưu đãi phù hợp.</span>
                     </div>
                   </td>
                 </tr>
@@ -806,7 +806,7 @@ export default function VoucherManagementPage({
                             <button
                               type="button"
                               onClick={() => openDistribution(voucher)}
-                              title="Phát voucher cho thành viên"
+                              title="Phát mã ưu đãi cho thành viên"
                             >
                               Phân phối
                             </button>
@@ -829,7 +829,7 @@ export default function VoucherManagementPage({
                             type="button"
                             className={voucher.isActive ? "voucher-action-danger" : "voucher-action-success"}
                             onClick={() => toggleStatus(voucher)}
-                            title={voucher.isActive ? "Tắt Voucher" : "Kích hoạt Voucher"}
+                            title={voucher.isActive ? "Tắt Voucher" : "Kích hoạt mã ưu đãi"}
                           >
                             {voucher.isActive ? "Tắt" : "Bật"}
                           </button>
@@ -929,7 +929,7 @@ export default function VoucherManagementPage({
 
                 <div className="voucher-form-grid">
                   <label className="catalog-form-field voucher-field-full">
-                    <span>Mã Voucher *</span>
+                    <span>Mã ưu đãi *</span>
                     <input
                       value={form.code}
                       maxLength={50}
@@ -1092,7 +1092,7 @@ export default function VoucherManagementPage({
                       updateForm("isActive", event.target.checked)
                     }
                   />
-                  <span>Kích hoạt Voucher</span>
+                  <span>Kích hoạt mã ưu đãi</span>
                 </label>
 
                 {formError && (
@@ -1127,7 +1127,7 @@ export default function VoucherManagementPage({
               <div className="voucher-detail-content">
                 <div className="voucher-detail-code">
                   <div>
-                    <span>MÃ VOUCHER</span>
+                    <span>MÃ ƯU ĐÃI</span>
                     <strong>{selectedVoucher.code}</strong>
                   </div>
                   <span className={`voucher-status voucher-status-${getVoucherStatus(selectedVoucher).type}`}>
@@ -1235,7 +1235,7 @@ export default function VoucherManagementPage({
           <section className="catalog-modal voucher-distribution-modal" role="dialog" aria-modal="true" aria-labelledby="voucher-distribution-title">
             <div className="catalog-modal-header">
               <div>
-                <span className="catalog-eyebrow">MEMBER REWARDS</span>
+                <span className="catalog-eyebrow">ƯU ĐÃI THÀNH VIÊN</span>
                 <h3 id="voucher-distribution-title">Phân phối voucher {distributionVoucher.code}</h3>
               </div>
               <button type="button" className="catalog-modal-close" onClick={closeDistribution} disabled={distributionSaving} aria-label="Đóng">×</button>
@@ -1357,7 +1357,7 @@ export default function VoucherManagementPage({
                 {distributionVoucher.audienceType === "PUBLIC" && (
                   <div className="voucher-lock-notice">
                     <strong>Chuyển voucher sang phạm vi riêng</strong>
-                    <span>Sau khi phát hành, mã này chỉ dùng được bởi các thành viên được cấp. Voucher công khai đã có lượt sử dụng không thể chuyển đổi.</span>
+                    <span>Sau khi phát hành, mã này chỉ dùng được bởi các thành viên được cấp. Mã ưu đãi công khai đã có lượt sử dụng không thể chuyển đổi.</span>
                   </div>
                 )}
                 {distributionError && <div className="voucher-alert voucher-alert-error" role="alert">{distributionError}</div>}
