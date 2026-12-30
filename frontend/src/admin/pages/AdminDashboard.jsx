@@ -8,6 +8,7 @@ import VoucherManagementPage from "./vouchers/VoucherManagementPage.jsx";
 import MemberManagementPage from "./members/MemberManagementPage.jsx";
 import AdminChatPage from "./chat/AdminChatPage.jsx";
 import { refreshAdminSession } from "../services/admin-auth.service.js";
+import { adminChatService } from "../services/admin-chat.service.js";
 
 const navigation = [
   {
@@ -68,6 +69,7 @@ export default function AdminDashboard({
   const [overviewLoading, setOverviewLoading] = useState(false);
   const [overviewError, setOverviewError] = useState("");
   const [overviewReload, setOverviewReload] = useState(0);
+  const [supportUnreadCount, setSupportUnreadCount] = useState(0);
 
   useEffect(() => {
     function handlePopState() {
@@ -123,6 +125,44 @@ export default function AdminDashboard({
     loadOverview();
     return () => { cancelled = true; };
   }, [currentPath, accessToken, onSessionUpdate, overviewReload]);
+
+  // Refresh after navigation and every 15 seconds while the admin tab is visible.
+  useEffect(() => {
+    if (!accessToken) return;
+    const controller = new AbortController();
+    let timer;
+
+    async function pollSupportUnreadCount() {
+      if (controller.signal.aborted) return;
+      try {
+        if (document.visibilityState !== "hidden") {
+          const result = await adminChatService.getUnreadCount(
+            accessToken,
+            (session) => {
+              if (!controller.signal.aborted) onSessionUpdate?.(session);
+            },
+            controller.signal
+          );
+          const total = result?.data?.total;
+          if (!controller.signal.aborted && Number.isSafeInteger(total) && total >= 0) {
+            setSupportUnreadCount(total);
+          }
+        }
+      } catch {
+        // Keep the last known count on temporary network or database errors.
+      } finally {
+        if (!controller.signal.aborted) {
+          timer = window.setTimeout(pollSupportUnreadCount, 15000);
+        }
+      }
+    }
+
+    void pollSupportUnreadCount();
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [accessToken, currentPath, onSessionUpdate]);
 
   function navigate(path) {
     if (path === currentPath) {
@@ -181,6 +221,15 @@ export default function AdminDashboard({
                 >
                   <span className="admin-nav-icon">{item.icon}</span>
                   <span>{item.title}</span>
+                  {item.path === "/admin/chat" && supportUnreadCount > 0 && (
+                    <span
+                      className="admin-nav-unread"
+                      aria-label={`${supportUnreadCount} thông báo hỗ trợ cần xem`}
+                      title={`${supportUnreadCount} thông báo hỗ trợ cần xem`}
+                    >
+                      {supportUnreadCount > 99 ? "99+" : supportUnreadCount}
+                    </span>
+                  )}
                   {item.disabled && (
                     <span className="admin-nav-soon">Sắp có</span>
                   )}

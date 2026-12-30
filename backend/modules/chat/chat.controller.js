@@ -105,7 +105,18 @@ async function closeConversation(req, res) {
 // EXPORTS
 // ==========================================
 
+async function getAdminUnreadCount(req, res) {
+    const result = await service.getAdminUnreadCount();
+    res.set("Cache-Control", "no-store");
+
+    return res.status(200).json({
+        success: true,
+        data: result,
+    });
+}
+
 module.exports = {
+    getAdminUnreadCount,
     getMemberMessages,
     sendMemberMessage,
 

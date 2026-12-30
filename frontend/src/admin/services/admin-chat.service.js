@@ -91,6 +91,15 @@ function buildQuery(params = {}) {
 }
 
 export const adminChatService = {
+  getUnreadCount(accessToken, onTokenRefreshed, signal) {
+    return adminChatRequest(
+      "/unread-count",
+      { method: "GET", cache: "no-store", signal },
+      accessToken,
+      onTokenRefreshed
+    );
+  },
+
   // GET /api/admin/chat/conversations
   listConversations(params = {}, accessToken, onTokenRefreshed) {
     return adminChatRequest(

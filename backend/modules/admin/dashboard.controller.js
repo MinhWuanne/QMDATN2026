@@ -15,27 +15,36 @@ async function getDashboardOverview(req, res, next) {
       };
     });
 
-    const [ordersCount, revenue, customersCount, productsCount, statusGroups, lowStockCount, monthlyRevenue] =
-      await Promise.all([
-        prisma.order.count(),
-        prisma.order.aggregate({
-          where: { status: { in: REVENUE_STATUSES } },
-          _sum: { totalAmount: true },
-        }),
-        prisma.user.count({ where: { role: "CUSTOMER", status: "ACTIVE" } }),
-        prisma.product.count({ where: { status: "ACTIVE" } }),
-        prisma.order.groupBy({ by: ["status"], _count: { _all: true } }),
-        prisma.inventory.count({ where: { quantityOnHand: { lte: 5 } } }),
-        Promise.all(months.map((period) =>
-          prisma.order.aggregate({
-            where: {
-              status: { in: REVENUE_STATUSES },
-              createdAt: { gte: period.start, lt: period.end },
-            },
-            _sum: { totalAmount: true },
-          })
-        )),
-      ]);
+    // Avoid opening many database connections for a single dashboard request.
+    const ordersCount = await prisma.order.count();
+    const revenue = await prisma.order.aggregate({
+      where: { status: { in: REVENUE_STATUSES } },
+      _sum: { totalAmount: true },
+    });
+    const customersCount = await prisma.user.count({
+      where: { role: "CUSTOMER", status: "ACTIVE" },
+    });
+    const productsCount = await prisma.product.count({
+      where: { status: "ACTIVE" },
+    });
+    const statusGroups = await prisma.order.groupBy({
+      by: ["status"],
+      _count: { _all: true },
+    });
+    const lowStockCount = await prisma.inventory.count({
+      where: { quantityOnHand: { lte: 5 } },
+    });
+
+    const monthlyRevenue = [];
+    for (const period of months) {
+      monthlyRevenue.push(await prisma.order.aggregate({
+        where: {
+          status: { in: REVENUE_STATUSES },
+          createdAt: { gte: period.start, lt: period.end },
+        },
+        _sum: { totalAmount: true },
+      }));
+    }
 
     return res.status(200).json({
       success: true,

@@ -22,6 +22,9 @@ const router = express.Router();
 // All Chat management routes require an Admin.
 router.use(authenticate, authorize("ADMIN"));
 
+// Sidebar badge: all unread conversations and new support requests.
+router.get("/unread-count", controller.getAdminUnreadCount);
+
 // ==========================================
 // CONVERSATION LIST
 // ==========================================

@@ -566,7 +566,35 @@ async function closeConversation(conversationId) {
 // EXPORTS
 // ==========================================
 
+// Count conversations, not individual messages, so one new chat is one alert.
+async function getAdminUnreadCount() {
+    const unreadConversations = await prisma.chatConversation.count({
+        where: {
+            messages: {
+                some: {
+                    sender: { is: { role: "CUSTOMER" } },
+                    readAt: null,
+                },
+            },
+        },
+    });
+    const pendingReturns = await prisma.returnRequest.count({
+        where: { status: "REQUESTED" },
+    });
+    const pendingProfileRequests = await prisma.memberProfileRequest.count({
+        where: { status: "REQUESTED" },
+    });
+
+    return {
+        unreadConversations,
+        pendingReturns,
+        pendingProfileRequests,
+        total: unreadConversations + pendingReturns + pendingProfileRequests,
+    };
+}
+
 module.exports = {
+    getAdminUnreadCount,
     getMemberMessages,
     sendMemberMessage,
 
