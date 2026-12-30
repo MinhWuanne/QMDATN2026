@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import "./product-detail.css";
 
 import { getCustomerCatalogProduct } from "../../services/catalog.service.js";
-import { addCustomerCartItem } from "../../services/cart.service.js";
+import { addCustomerCartItemWithRefresh } from "../../services/cart.service.js";
+import { getBuyNowCartPath } from "../../utils/cart-selection.js";
 
 const formatPrice = (value) =>
   new Intl.NumberFormat("vi-VN").format(Number(value || 0)) + "₫";
@@ -76,6 +77,10 @@ function getProductSpecifications(product, variant) {
       value: variant ? getVariantDescription(variant) : null,
     },
     {
+      label: "Kích cỡ",
+      value: variant?.attributes?.size || null,
+    },
+    {
       label: "Trọng lượng",
       value:
         variant?.weightGrams != null
@@ -100,7 +105,7 @@ export default function ProductDetailPage({
   onRequireLogin,
   onSessionRefresh,
   onSessionExpired,
-  onBuyNow,
+  onCartChange,
   onOpenSupport,
 }) {
   const [product, setProduct] = useState(null);
@@ -247,107 +252,44 @@ export default function ProductDetailPage({
     return false;
   }
 
-  async function handleAddToCart() {
-    if (!requireCustomer()) return;
+  async function submitCartItem(buyNow = false) {
+    if (!requireCustomer() || adding || buying) return;
 
     if (!selectedVariant || availableQuantity < 1) {
       setActionError("Phân loại này hiện không còn hàng.");
       return;
     }
 
-    if (quantity > availableQuantity) {
-      setActionError("Số lượng vượt quá tồn kho hiện có.");
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > availableQuantity) {
+      setActionError("Số lượng vượt quá tồn kho hiện có hoặc không hợp lệ.");
       return;
     }
 
-    setAdding(true);
+    const setPending = buyNow ? setBuying : setAdding;
+    setPending(true);
     setActionError("");
     setActionMessage("");
 
     try {
-      await addCustomerCartItem({
+      // API trả về giỏ hàng mới, không cần gọi lại GET chỉ để cập nhật số đếm.
+      const updatedCart = await addCustomerCartItemWithRefresh({
         accessToken,
         variantId: selectedVariant.id,
         quantity,
+        onSessionRefresh,
       });
+      onCartChange?.(updatedCart);
 
-      setActionMessage("Đã thêm sản phẩm vào giỏ hàng.");
-    } catch (err) {
-      if (err.status === 401 && onSessionRefresh) {
-        try {
-          const nextSession = await onSessionRefresh();
-
-          await addCustomerCartItem({
-            accessToken: nextSession.accessToken,
-            variantId: selectedVariant.id,
-            quantity,
-          });
-
-          setActionMessage("Đã thêm sản phẩm vào giỏ hàng.");
-          return;
-        } catch (retryError) {
-          if (retryError.status === 401) {
-            onSessionExpired?.();
-          } else {
-            setActionError(
-              retryError.message || "Không thể thêm vào giỏ hàng."
-            );
-          }
-          return;
-        }
+      if (buyNow) {
+        onNavigate?.(getBuyNowCartPath(selectedVariant.id));
+      } else {
+        setActionMessage("Đã thêm sản phẩm vào giỏ hàng.");
       }
-
-      setActionError(
-        err.message || "Không thể thêm vào giỏ hàng."
-      );
-    } finally {
-      setAdding(false);
-    }
-  }
-
-  function handleBuyNow() {
-    if (!requireCustomer()) return;
-
-    if (!selectedVariant || availableQuantity < 1) {
-      setActionError("Phân loại này hiện không còn hàng.");
-      return;
-    }
-
-    if (quantity > availableQuantity) {
-      setActionError("Số lượng vượt quá tồn kho hiện có.");
-      return;
-    }
-
-    setBuying(true);
-    setActionError("");
-    setActionMessage("");
-
-    try {
-      const image =
-        selectedImage ||
-        images[0]?.imageUrl ||
-        "";
-
-      onBuyNow?.({
-        variantId: selectedVariant.id,
-        quantity,
-        product: {
-          name: product.name,
-          price: product.price,
-          images: image ? [{ imageUrl: image }] : [],
-        },
-        variant: {
-          name: selectedVariant.name || "",
-          attributes: selectedVariant.attributes || {},
-          sku: selectedVariant.sku || "",
-        },
-      });
     } catch (err) {
-      setActionError(
-        err.message || "Không thể chuyển đến trang thanh toán."
-      );
+      if (err.status === 401) onSessionExpired?.();
+      setActionError(err.message || "Không thể thêm vào giỏ hàng.");
     } finally {
-      setBuying(false);
+      setPending(false);
     }
   }
 
@@ -466,6 +408,7 @@ export default function ProductDetailPage({
                       onClick={() => handleSelectVariant(variant)}
                     >
                       <span>{getVariantDescription(variant)}</span>
+                      {variant.attributes?.size && <small>Kích cỡ: {variant.attributes.size}</small>}
                       {disabled && <small>Hết hàng</small>}
                     </button>
                   );
@@ -542,11 +485,11 @@ export default function ProductDetailPage({
               type="button"
               className="product-detail-add"
               disabled={
-                adding ||
+                adding || buying ||
                 !selectedVariant ||
                 availableQuantity < 1
               }
-              onClick={handleAddToCart}
+              onClick={() => submitCartItem()}
             >
               {adding ? "ĐANG THÊM..." : "THÊM VÀO GIỎ"}
             </button>
@@ -555,11 +498,11 @@ export default function ProductDetailPage({
               type="button"
               className="product-detail-buy"
               disabled={
-                buying ||
+                buying || adding ||
                 !selectedVariant ||
                 availableQuantity < 1
               }
-              onClick={handleBuyNow}
+              onClick={() => submitCartItem(true)}
             >
               {buying ? "ĐANG XỬ LÝ..." : "MUA NGAY"}
             </button>

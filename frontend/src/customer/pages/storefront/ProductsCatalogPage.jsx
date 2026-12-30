@@ -5,6 +5,7 @@ import {
   getCustomerCatalogProducts,
 } from "../../services/catalog.service.js";
 import "./products-catalog.css";
+import { findCatalogCategory } from "../../utils/catalog-navigation.js";
 
 const money = (value) => new Intl.NumberFormat("vi-VN").format(Number(value || 0)) + " ₫";
 
@@ -68,9 +69,7 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
     const categoryQuery = new URLSearchParams(locationSearch).get("category");
     if (!categoryQuery || !categories.length) return;
 
-    const matched = categories.find((item) =>
-      item.slug === categoryQuery || item.name.toLowerCase() === categoryQuery.toLowerCase()
-    );
+    const matched = findCatalogCategory(categories, [categoryQuery]);
     if (!matched) return;
 
     let active = true;

@@ -28,6 +28,9 @@ jobs:
       - name: Run ESLint
         run: npm run lint
         working-directory: frontend
+      - name: Run storefront regression tests
+        run: node --test tests/*.test.mjs
+        working-directory: frontend
       - name: Build frontend
         run: npm run build
         working-directory: frontend
@@ -53,5 +56,5 @@ jobs:
         env:
           PRISMA_DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       - name: Run backend validator tests
-        run: node --test tests/customer-catalog.validator.test.js tests/voucher-distribution.validator.test.js
+        run: node --test tests/customer-catalog.validator.test.js tests/voucher-distribution.validator.test.js tests/product-variant.test.js
         working-directory: backend

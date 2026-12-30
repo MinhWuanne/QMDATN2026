@@ -46,10 +46,10 @@ function MemberFooter() {
   return (
     <footer className="member-footer">
       <strong>
-        LAN ANH <span>SPORT</span>
+        LAN ANH <span>SPORTS</span>
       </strong>
       <p>CUỘC CHƠI CỦA BẠN. PHONG CÁCH CỦA BẠN. TRẢI NGHIỆM CỦA BẠN.</p>
-      <small>© TRUNG TÂM THÀNH VIÊN LAN ANH SPORT</small>
+      <small>© TRUNG TÂM THÀNH VIÊN LAN ANH SPORTS</small>
     </footer>
   );
 }
@@ -171,7 +171,7 @@ export default function Dashboard({
         <header className="member-topbar">
           <div>
             <span className="member-topbar-eyebrow">
-              LAN ANH SPORT / TRUNG TÂM THÀNH VIÊN
+              LAN ANH SPORTS / TRUNG TÂM THÀNH VIÊN
             </span>
             <h2>{currentSection?.label || "Tổng quan"}</h2>
           </div>

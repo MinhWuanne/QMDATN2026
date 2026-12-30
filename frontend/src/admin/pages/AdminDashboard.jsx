@@ -227,7 +227,7 @@ export default function AdminDashboard({
               <span className="admin-breadcrumb">
                 QUẢN TRỊ / Lan Anh Sports
               </span>
-              <h1>{currentItem?.title || "Dashboard"}</h1>
+              <h1>{currentItem?.title || "Tổng quan"}</h1>
             </div>
           </div>
 
@@ -247,7 +247,7 @@ export default function AdminDashboard({
           {currentPath === "/admin" ? (
             <section className="admin-dashboard-overview">
               <div className="admin-dashboard-heading">
-                <div><span className="admin-eyebrow">LAN ANH SPORTS / TỔNG QUAN KINH DOANH</span><h2>Xin chào, {user?.fullName || "Quản trị viên"}.</h2><p>Tổng quan kinh doanh từ dữ liệu hệ thống.</p></div>
+                <div><span className="admin-eyebrow">LAN ANH SPORTS / TỔNG QUAN KINH DOANH</span><h2>Tổng quan kinh doanh</h2><p>Số liệu cập nhật từ dữ liệu hệ thống.</p></div>
               <button className="admin-dashboard-refresh" type="button" onClick={() => setOverviewReload(value => value + 1)}>Cập nhật</button>
               </div>
               {overviewError && <div className="admin-alert admin-alert-error" role="alert">{overviewError}</div>}
@@ -258,7 +258,7 @@ export default function AdminDashboard({
                   <article><span>TỔNG ĐƠN HÀNG</span><strong>{overview.ordersCount || 0}</strong><small>Đơn hàng toàn hệ thống</small></article>
                   <article><span>KHÁCH HÀNG ĐANG HOẠT ĐỘNG</span><strong>{overview.customersCount || 0}</strong><small>Tài khoản đang hoạt động</small></article>
                   <article><span>SẢN PHẨM ĐANG KINH DOANH</span><strong>{overview.productsCount || 0}</strong><small>Sản phẩm kinh doanh</small></article>
-                  <article className={(overview.lowStockCount || 0) ? "is-warning" : ""}><span>CẢNH BÁO TỒN KHO</span><strong>{overview.lowStockCount || 0}</strong><small>SKU có tồn ≤ 5</small></article>
+                  <article className={(overview.lowStockCount || 0) ? "is-warning" : ""}><span>CẢNH BÁO TỒN KHO</span><strong>{overview.lowStockCount || 0}</strong><small>Mã sản phẩm có tồn ≤ 5</small></article>
                 </div>
                 <div className="admin-dashboard-charts">
                   <section className="admin-dashboard-chart-card"><header><div><span>HIỆU QUẢ DOANH THU</span><h3>Doanh thu 6 tháng</h3></div><small>VND</small></header>
