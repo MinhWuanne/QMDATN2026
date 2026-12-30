@@ -43,7 +43,7 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      eyebrow="ACCOUNT RECOVERY"
+      eyebrow="KHÔI PHỤC TÀI KHOẢN"
       title="Quên mật khẩu?"
       description="Nhập email đã đăng ký. Nếu tài khoản hợp lệ, bạn sẽ nhận được hướng dẫn đặt lại mật khẩu."
       footer={

@@ -1,0 +1,57 @@
+name: Quality Checks
+
+on:
+  push:
+    branches:
+      - main
+      - feature/premium-catalog-membership
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  frontend:
+    name: Frontend lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: frontend
+      - name: Run ESLint
+        run: npm run lint
+        working-directory: frontend
+      - name: Build frontend
+        run: npm run build
+        working-directory: frontend
+
+  backend:
+    name: Backend catalog validator tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+        working-directory: backend
+      - name: Validate Prisma schema
+        run: npx prisma validate
+        working-directory: backend
+        env:
+          PRISMA_DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      - name: Run backend validator tests
+        run: node --test tests/customer-catalog.validator.test.js tests/voucher-distribution.validator.test.js
+        working-directory: backend

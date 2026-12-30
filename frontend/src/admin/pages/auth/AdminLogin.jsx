@@ -52,12 +52,12 @@ export default function AdminLogin({ onLogin }) {
           <span>LA</span>
           <div>
             <strong>Lan Anh Sports</strong>
-            <small>ADMINISTRATION</small>
+            <small>QUẢN TRỊ HỆ THỐNG</small>
           </div>
         </div>
 
         <div className="admin-login-heading">
-          <span>ADMIN PORTAL</span>
+          <span>CỔNG QUẢN TRỊ</span>
           <h1>Đăng nhập quản trị</h1>
           <p>Đăng nhập để quản lý cửa hàng của bạn.</p>
         </div>

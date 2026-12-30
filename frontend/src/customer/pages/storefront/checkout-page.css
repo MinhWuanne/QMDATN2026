@@ -583,3 +583,155 @@
     min-height: 42px;
   }
 }
+
+.checkout-voucher-wallet {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.checkout-voucher-wallet__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.checkout-voucher-wallet__heading label {
+  color: #343a43;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.checkout-voucher-wallet__heading > span {
+  color: #858c96;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.checkout-voucher-search {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 13px;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #252a31;
+  font: inherit;
+  font-size: 13px;
+}
+
+.checkout-voucher-search:focus {
+  border-color: #94734a;
+  box-shadow: 0 0 0 3px rgb(148 115 74 / 10%);
+}
+
+.checkout-voucher-list {
+  display: grid;
+  gap: 9px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.checkout-voucher-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #e4e7ec;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, opacity 0.18s;
+}
+
+.checkout-voucher-card:hover:not(.is-disabled) {
+  border-color: #b99a72;
+  background: #fdfbf8;
+}
+
+.checkout-voucher-card.is-selected {
+  border-color: #94734a;
+  background: #fcfaf7;
+  box-shadow: 0 0 0 1px rgb(148 115 74 / 12%);
+}
+
+.checkout-voucher-card.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.checkout-voucher-card > input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 3px 0 0;
+  accent-color: #80613b;
+}
+
+.checkout-voucher-card__content {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.checkout-voucher-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.checkout-voucher-card__top strong {
+  color: #303640;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.checkout-voucher-status {
+  flex: 0 0 auto;
+  color: #9a6b42;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+}
+
+.checkout-voucher-status.is-available {
+  color: #218653;
+}
+
+.checkout-voucher-card__code {
+  color: #80613b;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.checkout-voucher-card__meta {
+  color: #858c96;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.checkout-voucher-empty {
+  padding: 18px 12px;
+  border: 1px dashed #dfe3e8;
+  border-radius: 8px;
+  color: #858c96;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (max-width: 420px) {
+  .checkout-voucher-card {
+    padding: 11px;
+  }
+
+  .checkout-voucher-card__top {
+    flex-direction: column;
+    gap: 3px;
+  }
+}

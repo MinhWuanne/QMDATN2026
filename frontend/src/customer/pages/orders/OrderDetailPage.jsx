@@ -56,6 +56,7 @@ export default function OrderDetailPage({
   const [actionError, setActionError] = useState("");
 
   const loadOrder = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -81,7 +82,13 @@ export default function OrderDetailPage({
   ]);
 
   useEffect(() => {
-    loadOrder();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOrder();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadOrder]);
 
   async function handleContinuePayment() {

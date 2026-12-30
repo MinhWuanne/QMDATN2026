@@ -30,7 +30,7 @@ const CATEGORY_IMAGES = {
 const SPORTS = [
   {
     name: "Cầu lông",
-    subtitle: "BADMINTON",
+    subtitle: "CẦU LÔNG",
     description: "Trang bị dành cho tốc độ và sự chính xác.",
     keywords: ["cầu lông", "vợt cầu lông", "giày cầu lông"],
     image:
@@ -263,7 +263,6 @@ export default function StorefrontPage({
   cartCount = 0,
   onNavigate,
   onRequireLogin,
-  onAddToCart,
   onOpenSupport,
 }) {
   const [products, setProducts] = useState([]);
@@ -317,7 +316,10 @@ export default function StorefrontPage({
   const [activeCategory, setActiveCategory] = useState("Tất cả");
 
   const [search, setSearch] = useState("");
-  const [selectedBrand, setSelectedBrand] = useState(null);
+  const [selectedBrand, setSelectedBrand] = useState("");
+  const [selectedBrandProfile, setSelectedBrandProfile] = useState(null);
+  const [selectedPrice, setSelectedPrice] = useState("all");
+  const [sortOrder, setSortOrder] = useState("newest");
   // =========================================
   // LOAD CATALOG
   // =========================================
@@ -449,104 +451,104 @@ export default function StorefrontPage({
   // FILTER PRODUCTS
   // =========================================
 
+  const brandOptions = useMemo(
+    () => [...new Set(products.map((product) => product.brandName).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "vi")),
+    [products]
+  );
+
   const filteredProducts = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    return products.filter((product) => {
+    const filtered = products.filter((product) => {
+      const price = Number(product.price || 0);
       const matchesCategory =
         activeCategory === "Tất cả" ||
         product.categoryName === activeCategory;
-
+      const matchesBrand =
+        !selectedBrand || product.brandName === selectedBrand;
+      const matchesPrice =
+        selectedPrice === "all" ||
+        (selectedPrice === "under500" && price < 500000) ||
+        (selectedPrice === "500to1m" && price >= 500000 && price < 1000000) ||
+        (selectedPrice === "1to2m" && price >= 1000000 && price < 2000000) ||
+        (selectedPrice === "over2m" && price >= 2000000);
       const matchesSearch =
         !keyword ||
         product.name?.toLowerCase().includes(keyword) ||
         product.brandName.toLowerCase().includes(keyword) ||
         product.categoryName.toLowerCase().includes(keyword);
 
-      return matchesCategory && matchesSearch;
-    });
-  }, [products, activeCategory, search]);
-
-  const brands = useMemo(() => {
-    const uniqueBrands = new Map();
-
-    products.forEach((product) => {
-      const name = product.brand?.name;
-
-      if (name) {
-        uniqueBrands.set(name, product.brand);
-      }
+      return matchesCategory && matchesBrand && matchesPrice && matchesSearch;
     });
 
-    return [...uniqueBrands.values()];
-  }, [products]);
+    return filtered.sort((a, b) => {
+      if (sortOrder === "price-asc") return Number(a.price || 0) - Number(b.price || 0);
+      if (sortOrder === "price-desc") return Number(b.price || 0) - Number(a.price || 0);
+      if (sortOrder === "name") return String(a.name || "").localeCompare(String(b.name || ""), "vi");
+      return 0;
+    });
+  }, [products, activeCategory, search, selectedBrand, selectedPrice, sortOrder]);
 
   // =========================================
   // HANDLERS
   // =========================================
 
-  function handleBrandProducts(brandName) {
-    setSelectedBrand(null);
-    setActiveCategory("Tất cả");
-    setSearch(brandName);
-
-    requestAnimationFrame(() => {
-      document
-        .querySelector(".store-products-section")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }
-
   function handleProductClick(product) {
     onNavigate?.(`/products/${product.id}`);
   }
 
-  function handleAddToCart(product) {
-    onAddToCart?.(product);
-  }
-
-  function handleCategoryClick(categoryName) {
-    setActiveCategory(categoryName);
-
+  function scrollToProductList() {
     document
-      .querySelector(".store-products-section")
+      .querySelector(".store-all-products-section")
       ?.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
+  }
+
+  function handleCategoryClick(categoryName) {
+    setSearch("");
+    setSelectedBrand("");
+    setSelectedPrice("all");
+    setSortOrder("newest");
+    setActiveCategory(categoryName);
+    scrollToProductList();
   }
 
   function handleResetFilters() {
     setSearch("");
     setActiveCategory("Tất cả");
+    setSelectedBrand("");
+    setSelectedPrice("all");
+    setSortOrder("newest");
   }
 
   function handleSearchFocus() {
-    document
-      .querySelector(".store-products-section")
-      ?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+    scrollToProductList();
   }
 
   function handleSportClick(sport) {
-    if (!sport.keywords.length) {
-      onNavigate?.("/products");
-      return;
-    }
-
-    const matchedCategory = categories.find((category) =>
-      sport.keywords.some((keyword) =>
-        category.name.toLowerCase().includes(keyword)
-      )
+    const keywords = (sport.keywords || []).map((keyword) =>
+      String(keyword).toLocaleLowerCase("vi")
     );
+
+    const matchedCategory = categories.find((category) => {
+      const categoryName = String(category.name || "").toLocaleLowerCase("vi");
+      return keywords.some((keyword) => categoryName.includes(keyword));
+    });
 
     if (matchedCategory) {
       handleCategoryClick(matchedCategory.name);
-    } else {
-      onNavigate?.("/products");
+      return;
     }
+
+    setActiveCategory("Tất cả");
+    setSelectedBrand("");
+    setSelectedPrice("all");
+    setSortOrder("newest");
+    setSearch(keywords[0] || "");
+    scrollToProductList();
   }
 
   // =========================================
@@ -577,7 +579,7 @@ export default function StorefrontPage({
 
           <span className="store-logo-text">
             LAN ANH SPORTS
-            <small>PLAY YOUR GAME</small>
+            <small>CHƠI THEO CÁCH CỦA BẠN</small>
           </span>
         </a>
 
@@ -646,13 +648,23 @@ export default function StorefrontPage({
               <span>Tài khoản</span>
             </button>
           ) : (
-            <button
-              type="button"
-              className="store-login-button"
-              onClick={onRequireLogin}
-            >
-              Đăng nhập <span>↗</span>
-            </button>
+            <>
+              <button
+                type="button"
+                className="store-login-button"
+                onClick={onRequireLogin}
+              >
+                Đăng nhập <span>↗</span>
+              </button>
+
+              <button
+                type="button"
+                className="store-register-button"
+                onClick={() => onNavigate?.("/register")}
+              >
+                Đăng ký <span>＋</span>
+              </button>
+            </>
           )}
         </div>
       </header>
@@ -668,7 +680,7 @@ export default function StorefrontPage({
             <h1>
               PLAY
               <br />
-              <span>YOUR</span>
+              <span>CỦA BẠN</span>
               <br />
               GAME.
             </h1>
@@ -716,7 +728,7 @@ export default function StorefrontPage({
 
               <div>
                 <strong>LAN ANH</strong>
-                <span>Sports store</span>
+                <span>Cửa hàng thể thao</span>
               </div>
             </div>
           </div>
@@ -733,8 +745,8 @@ export default function StorefrontPage({
             <div className="store-hero-decoration">LAN ANH</div>
 
             <div className="store-hero-label">
-              <small>PERFORMANCE COLLECTION</small>
-              <strong>POWER YOUR GAME</strong>
+              <small>BỘ SƯU TẬP HIỆU NĂNG</small>
+              <strong>BỨT PHÁ CUỘC CHƠI</strong>
               <span>LAN ANH SPORTS / 2026</span>
             </div>
 
@@ -800,7 +812,7 @@ export default function StorefrontPage({
               type="button"
               className="store-passion-card passion-badminton"
               onClick={() =>
-                onNavigate?.("/products?category=Vợt cầu lông")
+                handleSportClick({ keywords: ["cầu lông", "vợt cầu lông"] })
               }
             >
               <img
@@ -810,8 +822,8 @@ export default function StorefrontPage({
               />
               <span className="store-passion-overlay" />
               <span className="store-passion-content">
-                <small>01 / COURT PERFORMANCE</small>
-                <strong>BADMINTON</strong>
+                <small>01 / HIỆU NĂNG TRÊN SÂN</small>
+                <strong>CẦU LÔNG</strong>
                 <span>Cầu lông</span>
                 <em>
                   Khám phá trang bị <b>↗</b>
@@ -822,7 +834,7 @@ export default function StorefrontPage({
             <button
               type="button"
               className="store-passion-card passion-pickleball"
-              onClick={() => onNavigate?.("/products")}
+              onClick={() => handleSportClick({ keywords: ["pickleball"] })}
             >
               <img
                 src="https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=1200&q=85"
@@ -831,7 +843,7 @@ export default function StorefrontPage({
               />
               <span className="store-passion-overlay" />
               <span className="store-passion-content">
-                <small>02 / THE NEW GAME</small>
+                <small>02 / XU HƯỚNG MỚI</small>
                 <strong>PICKLEBALL</strong>
                 <span>Pickleball</span>
                 <em>
@@ -843,7 +855,7 @@ export default function StorefrontPage({
             <button
               type="button"
               className="store-passion-card passion-apparel"
-              onClick={() => onNavigate?.("/products")}
+              onClick={() => handleSportClick({ keywords: ["trang phục", "phụ kiện", "áo", "quần"] })}
             >
               <img
                 src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85"
@@ -852,8 +864,8 @@ export default function StorefrontPage({
               />
               <span className="store-passion-overlay" />
               <span className="store-passion-content">
-                <small>03 / EVERYDAY PERFORMANCE</small>
-                <strong>APPAREL &amp; ACCESSORIES</strong>
+                <small>03 / NĂNG ĐỘNG MỖI NGÀY</small>
+                <strong>TRANG PHỤC &amp; PHỤ KIỆN</strong>
                 <span>Trang phục & phụ kiện</span>
                 <em>
                   Khám phá bộ sưu tập <b>↗</b>
@@ -1048,42 +1060,72 @@ export default function StorefrontPage({
             </div>
 
             <span className="store-product-result-count">
-              {String(filteredProducts.length).padStart(2, "0")} ITEMS
+              {String(filteredProducts.length).padStart(2, "0")} / {String(products.length).padStart(2, "0")} ITEMS
             </span>
           </div>
 
-          <div className="store-product-toolbar">
-            <div className="store-category-filters">
-              {categories.map((category) => (
-                <button
-                  type="button"
-                  key={category.id ?? category.name}
-                  className={
-                    activeCategory === category.name
-                      ? "active"
-                      : ""
-                  }
-                  onClick={() =>
-                    setActiveCategory(category.name)
-                  }
-                >
-                  {category.name}
-                </button>
-              ))}
+          <div className="store-catalog-controls">
+            <div className="store-catalog-topline">
+              <div className="store-category-filters" aria-label="Lọc theo danh mục">
+                {categories.map((category) => (
+                  <button
+                    type="button"
+                    key={category.id ?? category.name}
+                    className={activeCategory === category.name ? "active" : ""}
+                    aria-pressed={activeCategory === category.name}
+                    onClick={() => setActiveCategory(category.name)}
+                  >
+                    {category.name}
+                  </button>
+                ))}
+              </div>
+
+              <label className="store-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  className="store-search-input"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Tìm sản phẩm, thương hiệu..."
+                  aria-label="Tìm sản phẩm"
+                />
+              </label>
             </div>
 
-            <label className="store-search">
-              <span>⌕</span>
+            <div className="store-filter-row">
+              <label className="store-filter-field">
+                <span>THƯƠNG HIỆU</span>
+                <select value={selectedBrand} onChange={(event) => setSelectedBrand(event.target.value)}>
+                  <option value="">Tất cả thương hiệu</option>
+                  {brandOptions.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
+                </select>
+              </label>
 
-              <input
-                className="store-search-input"
-                value={search}
-                onChange={(event) =>
-                  setSearch(event.target.value)
-                }
-                placeholder="Tìm sản phẩm, thương hiệu..."
-              />
-            </label>
+              <label className="store-filter-field">
+                <span>KHOẢNG GIÁ</span>
+                <select value={selectedPrice} onChange={(event) => setSelectedPrice(event.target.value)}>
+                  <option value="all">Tất cả mức giá</option>
+                  <option value="under500">Dưới 500.000₫</option>
+                  <option value="500to1m">500.000₫ – 1.000.000₫</option>
+                  <option value="1to2m">1.000.000₫ – 2.000.000₫</option>
+                  <option value="over2m">Từ 2.000.000₫</option>
+                </select>
+              </label>
+
+              <label className="store-filter-field store-sort-field">
+                <span>SẮP XẾP</span>
+                <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+                  <option value="newest">Mới cập nhật</option>
+                  <option value="price-asc">Giá: thấp đến cao</option>
+                  <option value="price-desc">Giá: cao đến thấp</option>
+                  <option value="name">Tên sản phẩm A–Z</option>
+                </select>
+              </label>
+
+              <button type="button" className="store-filter-reset" onClick={handleResetFilters}>
+                ĐẶT LẠI BỘ LỌC ↺
+              </button>
+            </div>
           </div>
 
           <div className="store-product-results">
@@ -1162,7 +1204,7 @@ export default function StorefrontPage({
         <section className="store-brands-section">
           <div className="store-brands-heading">
             <div>
-              <span className="store-section-eyebrow">OUR BRANDS</span>
+              <span className="store-section-eyebrow">THƯƠNG HIỆU CỦA CHÚNG TÔI</span>
               <h2>Thương hiệu tại Lan Anh Sport</h2>
               <p>
                 Khám phá câu chuyện và tinh thần của những thương hiệu
@@ -1170,7 +1212,7 @@ export default function StorefrontPage({
               </p>
             </div>
 
-            <span className="store-brands-count">BRAND STORIES / 03</span>
+            <span className="store-brands-count">CÂU CHUYỆN THƯƠNG HIỆU / 03</span>
           </div>
 
           <div className="store-brands-grid">
@@ -1179,7 +1221,7 @@ export default function StorefrontPage({
                 type="button"
                 key={brand.id}
                 className={`store-brand-card store-brand-card-${index + 1}`}
-                onClick={() => setSelectedBrand(brand)}
+                onClick={() => setSelectedBrandProfile(brand)}
               >
                 <span className="store-brand-card-number">
                   0{index + 1}
@@ -1204,7 +1246,7 @@ export default function StorefrontPage({
         {/* MEMBERSHIP */}
         <section className="store-promo-banner">
           <div>
-            <span>LAN ANH SPORTS MEMBERSHIP</span>
+            <span>THÀNH VIÊN LAN ANH SPORTS</span>
 
             <h2>Chơi hết mình. Nhận nhiều ưu đãi.</h2>
 
@@ -1281,7 +1323,7 @@ export default function StorefrontPage({
         {/* SUPPORT CTA */}
         <section className="store-support-section">
           <div>
-            <span>LAN ANH SPORTS CUSTOMER CARE</span>
+            <span>CHĂM SÓC KHÁCH HÀNG LAN ANH SPORTS</span>
             <h2>Bạn cần chúng tôi hỗ trợ?</h2>
             <p>
               Đội ngũ Lan Anh Sport sẵn sàng hỗ trợ bạn trong quá
@@ -1298,7 +1340,7 @@ export default function StorefrontPage({
         </section>
       </main>
 
-      {selectedBrand && (
+      {selectedBrandProfile && (
         <div
           className="store-brand-overlay"
           onMouseDown={(event) => {
@@ -1323,8 +1365,8 @@ export default function StorefrontPage({
             </button>
 
             <div className="store-brand-dialog-header">
-              <span>LAN ANH SPORTS / BRAND STORIES</span>
-              <span>{selectedBrand.country.toUpperCase()}</span>
+              <span>LAN ANH SPORTS / CÂU CHUYỆN THƯƠNG HIỆU</span>
+              <span>{selectedBrandProfile.country.toUpperCase()}</span>
             </div>
 
             <div className="store-brand-dialog-content">
@@ -1333,39 +1375,39 @@ export default function StorefrontPage({
               </span>
 
               <h2 id="store-brand-title">
-                {selectedBrand.name}
+                {selectedBrandProfile.name}
               </h2>
 
               <p className="store-brand-dialog-tagline">
-                {selectedBrand.tagline}
+                {selectedBrandProfile.tagline}
               </p>
 
               <div className="store-brand-facts">
                 <div>
                   <span>QUỐC GIA</span>
-                  <strong>{selectedBrand.country}</strong>
+                  <strong>{selectedBrandProfile.country}</strong>
                 </div>
 
                 <div>
                   <span>THÀNH LẬP</span>
-                  <strong>{selectedBrand.founded}</strong>
+                  <strong>{selectedBrandProfile.founded}</strong>
                 </div>
               </div>
 
               <p className="store-brand-description">
-                {selectedBrand.description}
+                {selectedBrandProfile.description}
               </p>
 
               <div className="store-brand-video-heading">
-                <span>BRAND VIDEO</span>
-                <span>OFFICIAL CHANNEL</span>
+                <span>VIDEO THƯƠNG HIỆU</span>
+                <span>KÊNH CHÍNH THỨC</span>
               </div>
 
-              {selectedBrand.videoId ? (
+              {selectedBrandProfile.videoId ? (
                 <div className="store-brand-video">
                   <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${selectedBrand.videoId}`}
-                    title={`${selectedBrand.name} - ${selectedBrand.videoTitle}`}
+                    src={`https://www.youtube-nocookie.com/embed/${selectedBrandProfile.videoId}`}
+                    title={`${selectedBrandProfile.name} - ${selectedBrandProfile.videoTitle}`}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     loading="lazy"
@@ -1379,7 +1421,7 @@ export default function StorefrontPage({
                     Hiện chưa có video cụ thể được xác minh để nhúng.
                   </p>
                   <a
-                    href={selectedBrand.channelUrl}
+                    href={selectedBrandProfile.channelUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -1390,7 +1432,7 @@ export default function StorefrontPage({
 
               <a
                 className="store-brand-channel-link"
-                href={selectedBrand.channelUrl}
+                href={selectedBrandProfile.channelUrl}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -1400,7 +1442,7 @@ export default function StorefrontPage({
 
             <div className="store-brand-dialog-footer">
               <span>LAN ANH SPORTS</span>
-              <span>PLAY YOUR GAME.</span>
+              <span>CHƠI THEO CÁCH CỦA BẠN.</span>
             </div>
           </section>
         </div>
@@ -1481,7 +1523,7 @@ export default function StorefrontPage({
             © 2026 LAN ANH SPORTS. ALL RIGHTS RESERVED.
           </span>
 
-          <span>PLAY YOUR GAME.</span>
+          <span>CHƠI THEO CÁCH CỦA BẠN.</span>
         </div>
       </footer>
     </div>

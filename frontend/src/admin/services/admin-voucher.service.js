@@ -30,6 +30,12 @@ async function sendRequest(path, options, accessToken) {
 function getErrorMessage(data) {
   const messages = {
     VOUCHER_NOT_FOUND: "Không tìm thấy Voucher.",
+    VOUCHER_INACTIVE: "Voucher đang bị tắt.",
+    VOUCHER_ALREADY_PUBLICLY_USED: "Voucher công khai đã có lượt sử dụng nên không thể chuyển thành voucher riêng.",
+    VOUCHER_DISTRIBUTION_MEMBER_INVALID: "Một hoặc nhiều thành viên không tồn tại hoặc không còn hoạt động.",
+    VOUCHER_DISTRIBUTION_EMPTY: "Không tìm thấy thành viên phù hợp với điều kiện phân phối.",
+    VOUCHER_DISTRIBUTION_TOO_LARGE: "Một lần phân phối không thể vượt quá 10.000 thành viên.",
+    VOUCHER_NOT_ASSIGNED_TO_MEMBER: "Voucher này không được cấp cho tài khoản của bạn.",
     VOUCHER_CODE_EXISTS: "Mã Voucher đã tồn tại.",
     VOUCHER_CONFLICT: "Voucher bị trùng dữ liệu.",
     VOUCHER_TERMS_LOCKED_AFTER_USAGE:

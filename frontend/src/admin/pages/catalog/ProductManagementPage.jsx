@@ -290,6 +290,7 @@ export default function ProductManagementPage({
   const [variantSaving, setVariantSaving] = useState(false);
 
   const loadOptions = useCallback(async () => {
+    await Promise.resolve();
     try {
       const [categoryResult, brandResult] = await Promise.all([
         catalogRequest(
@@ -318,6 +319,7 @@ export default function ProductManagementPage({
   }, [accessToken, onSessionUpdate, onSessionExpired]);
 
   const loadProducts = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -362,11 +364,23 @@ export default function ProductManagementPage({
   ]);
 
   useEffect(() => {
-    loadOptions();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOptions();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadOptions]);
 
   useEffect(() => {
-    loadProducts();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadProducts();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadProducts]);
 
   function updateForm(field, value) {
@@ -863,7 +877,7 @@ export default function ProductManagementPage({
                 <th>Danh mục</th>
                 <th>Thương hiệu</th>
                 <th>Giá bán</th>
-                <th>Variants</th>
+                <th>Phân loại</th>
                 <th>Tồn khả dụng</th>
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
@@ -1152,7 +1166,7 @@ export default function ProductManagementPage({
                   {form.variants.map((variant, index) => (
                     <div className="product-variant-card" key={index}>
                       <div className="product-section-heading">
-                        <strong>Variant {index + 1}</strong>
+                        <strong>Phân loại {index + 1}</strong>
 
                         {form.variants.length > 1 && (
                           <button
@@ -1231,7 +1245,7 @@ export default function ProductManagementPage({
 
               {editingItem && (
                 <div className="product-form-section">
-                  <h3>Quản lý Variants</h3>
+                  <h3>Quản lý Phân loại</h3>
 
                   {(editingItem.variants || []).map((variant) => {
                     const values = variantForms[variant.id] || {};
@@ -1366,7 +1380,7 @@ export default function ProductManagementPage({
                   })}
 
                   <div className="product-variant-card">
-                    <strong>Thêm Variant mới</strong>
+                    <strong>Thêm phân loại mới</strong>
 
                     <label className="catalog-form-field">
                       <span>Tên biến thể *</span>

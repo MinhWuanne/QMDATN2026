@@ -5,6 +5,8 @@ const discountTypeSchema = z.enum([
     "FIXED_AMOUNT",
 ]);
 
+const voucherAudienceSchema = z.enum(["PUBLIC", "TARGETED"]);
+
 const voucherCodeSchema = z.string()
     .trim()
     .toUpperCase()
@@ -77,6 +79,8 @@ const voucherFieldsSchema = {
 
     isActive: z.boolean()
         .optional(),
+
+    audienceType: voucherAudienceSchema.default("PUBLIC"),
 };
 
 function validateVoucherRules(data, ctx) {
@@ -205,6 +209,39 @@ const voucherListQuerySchema = z.object({
     ]).optional(),
 }).strict();
 
+
+const voucherDistributionSchema = z.object({
+    mode: z.enum(["TIER", "SELECTED", "GROUP"]),
+    tiers: z.array(z.enum(["SILVER", "GOLD", "PLATINUM"])).min(1).optional(),
+    memberIds: z.array(z.string().uuid()).min(1).max(500).optional(),
+    filters: z.object({
+        minSpend: nonNegativeDecimalSchema.optional(),
+        maxSpend: nonNegativeDecimalSchema.optional(),
+        minOrders: z.number().int().positive().optional(),
+        joinedAfter: dateSchema.optional(),
+        joinedBefore: dateSchema.optional(),
+    }).strict().optional(),
+}).strict().superRefine((data, ctx) => {
+    if (data.mode === "TIER" && (!data.tiers || data.tiers.length === 0)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["tiers"], message: "Vui lòng chọn ít nhất một hạng thành viên." });
+    }
+    if (data.mode === "SELECTED" && (!data.memberIds || data.memberIds.length === 0)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["memberIds"], message: "Vui lòng chọn ít nhất một thành viên." });
+    }
+    if (data.mode === "GROUP") {
+        const filters = data.filters || {};
+        if (!Object.values(filters).some((value) => value !== undefined)) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["filters"], message: "Nhóm phải có ít nhất một điều kiện lọc." });
+        }
+        if (filters.minSpend !== undefined && filters.maxSpend !== undefined && filters.maxSpend < filters.minSpend) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["filters", "maxSpend"], message: "Chi tiêu tối đa phải lớn hơn hoặc bằng chi tiêu tối thiểu." });
+        }
+        if (filters.joinedAfter && filters.joinedBefore && filters.joinedBefore <= filters.joinedAfter) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["filters", "joinedBefore"], message: "Ngày kết thúc phải sau ngày bắt đầu." });
+        }
+    }
+});
+
 // ==========================================
 // PARAMS
 // ==========================================
@@ -219,4 +256,5 @@ module.exports = {
     voucherStatusUpdateSchema,
     voucherListQuerySchema,
     voucherIdParamsSchema,
+    voucherDistributionSchema,
 };

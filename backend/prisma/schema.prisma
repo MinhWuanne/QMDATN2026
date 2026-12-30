@@ -173,6 +173,13 @@ enum VoucherDiscountType {
   @@map("voucher_discount_type")
 }
 
+enum VoucherAudienceType {
+  PUBLIC
+  TARGETED
+
+  @@map("voucher_audience_type")
+}
+
 enum ReviewStatus {
   VISIBLE
   HIDDEN
@@ -267,6 +274,8 @@ model User {
   cart                      Cart?
   orders                    Order[]
   voucherUsages             VoucherUsage[]
+  voucherGrants             VoucherGrant[] @relation("VoucherGrantRecipient")
+  voucherGrantsIssued       VoucherGrant[] @relation("VoucherGrantActor")
   reviews                   Review[]
   returnRequests            ReturnRequest[]
   orderStatusChanges        OrderStatusHistory[] @relation("OrderStatusActor")
@@ -620,12 +629,14 @@ model Voucher {
   startsAt       DateTime            @map("starts_at") @db.Timestamptz(6)
   endsAt         DateTime            @map("ends_at") @db.Timestamptz(6)
   isActive       Boolean             @default(true) @map("is_active")
+  audienceType   VoucherAudienceType  @default(PUBLIC) @map("audience_type")
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   orders Order[]
   usages VoucherUsage[]
+  grants VoucherGrant[]
 
   @@index([isActive, startsAt, endsAt], map: "vouchers_active_period_idx")
   @@map("vouchers")
@@ -959,4 +970,30 @@ model MemberProfileRequest {
   @@index([userId, createdAt(sort: Desc)], map: "member_profile_requests_user_created_idx")
   @@index([status, createdAt(sort: Desc)], map: "member_profile_requests_status_created_idx")
   @@map("member_profile_requests")
+}
+
+
+// ==========================================
+// MEMBER VOUCHER GRANTS
+// ==========================================
+
+model VoucherGrant {
+  id                String    @id @default(uuid()) @db.Uuid
+  voucherId         String    @map("voucher_id") @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  createdById       String    @map("created_by_id") @db.Uuid
+  distributionMode  String    @map("distribution_mode") @db.VarChar(20)
+  grantedTier       String?   @map("granted_tier") @db.VarChar(20)
+  criteria          Json?
+  grantedAt         DateTime  @default(now()) @map("granted_at") @db.Timestamptz(6)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  voucher   Voucher @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+  user      User    @relation("VoucherGrantRecipient", fields: [userId], references: [id], onDelete: Restrict)
+  createdBy User    @relation("VoucherGrantActor", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([voucherId, userId], map: "voucher_grants_voucher_user_key")
+  @@index([userId, revokedAt], map: "voucher_grants_user_active_idx")
+  @@index([voucherId, grantedAt(sort: Desc)], map: "voucher_grants_voucher_granted_idx")
+  @@map("voucher_grants")
 }

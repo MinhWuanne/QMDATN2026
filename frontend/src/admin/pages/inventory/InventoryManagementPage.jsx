@@ -168,6 +168,7 @@ export default function InventoryManagementPage({
   // =========================
 
   const loadInventory = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -216,7 +217,13 @@ export default function InventoryManagementPage({
   ]);
 
   useEffect(() => {
-    loadInventory();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadInventory();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadInventory]);
 
   // =========================
@@ -397,8 +404,11 @@ export default function InventoryManagementPage({
   // LỊCH SỬ TỒN KHO
   // =========================
 
+  const historyVariantId = historyInventory?.variantId;
+
   const loadMovements = useCallback(async () => {
-    if (!historyInventory?.variantId) return;
+    if (!historyVariantId) return;
+    await Promise.resolve();
 
     setHistoryLoading(true);
     setHistoryError("");
@@ -406,13 +416,13 @@ export default function InventoryManagementPage({
     try {
       const [detailResult, movementResult] = await Promise.all([
         inventoryService.getByVariantId(
-          historyInventory.variantId,
+          historyVariantId,
           accessToken,
           onSessionUpdate
         ),
 
         inventoryService.listMovements(
-          historyInventory.variantId,
+          historyVariantId,
           {
             page: movementPagination.page,
             limit: movementPagination.limit,
@@ -452,7 +462,7 @@ export default function InventoryManagementPage({
     }
   }, [
     accessToken,
-    historyInventory?.variantId,
+    historyVariantId,
     movementPagination.page,
     movementPagination.limit,
     movementType,
@@ -461,10 +471,16 @@ export default function InventoryManagementPage({
   ]);
 
   useEffect(() => {
-    if (historyOpen && historyInventory?.variantId) {
-      loadMovements();
-    }
-  }, [historyOpen, historyInventory?.variantId, loadMovements]);
+    if (!historyOpen || !historyVariantId) return;
+
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadMovements();
+    });
+    return () => {
+      active = false;
+    };
+  }, [historyOpen, historyVariantId, loadMovements]);
 
   function openHistory(item) {
     setHistoryInventory(item);
@@ -567,8 +583,8 @@ export default function InventoryManagementPage({
             onChange={(event) =>
               setSearchInput(event.target.value)
             }
-            placeholder="Tìm theo tên sản phẩm hoặc SKU..."
-            aria-label="Tìm sản phẩm hoặc SKU"
+            placeholder="Tìm theo tên sản phẩm hoặc Mã SKU..."
+            aria-label="Tìm sản phẩm hoặc Mã SKU"
           />
 
           <button type="submit">Tìm kiếm</button>
@@ -601,7 +617,7 @@ export default function InventoryManagementPage({
             <option value="quantityOnHand">Tồn thực tế</option>
             <option value="reservedQuantity">Đã giữ</option>
             <option value="availableQuantity">Có thể bán</option>
-            <option value="sku">SKU</option>
+            <option value="sku">Mã SKU</option>
             <option value="productName">Tên sản phẩm</option>
           </select>
         </label>
@@ -639,7 +655,7 @@ export default function InventoryManagementPage({
             <thead>
               <tr>
                 <th>Sản phẩm</th>
-                <th>SKU</th>
+                <th>Mã SKU</th>
                 <th>Tồn thực tế</th>
                 <th>Đã giữ</th>
                 <th>Có thể bán</th>
@@ -850,7 +866,7 @@ export default function InventoryManagementPage({
               </strong>
 
               <span>
-                {selectedItem.variant?.name || "Biến thể"} · SKU:{" "}
+                {selectedItem.variant?.name || "Biến thể"} · Mã SKU:{" "}
                 {selectedItem.variant?.sku || "—"}
               </span>
 
@@ -1036,7 +1052,7 @@ export default function InventoryManagementPage({
               </strong>
 
               <span>
-                {historyInventory.variant?.name || "Biến thể"} · SKU:{" "}
+                {historyInventory.variant?.name || "Biến thể"} · Mã SKU:{" "}
                 {historyInventory.variant?.sku || "—"}
               </span>
 

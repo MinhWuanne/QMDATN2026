@@ -19,7 +19,7 @@ function MemberIdentity({ user }) {
       <div>
         <span>THÀNH VIÊN LAN ANH SPORT</span>
         <h3>{getMemberName(user)}</h3>
-        <small>Customer account</small>
+        <small>Tài khoản khách hàng</small>
       </div>
     </div>
   );
@@ -72,7 +72,7 @@ export default function CustomerProfile({
       <section className="member-profile-section">
         <div className="member-profile-section-heading">
           <div>
-            <span>01 / PERSONAL INFORMATION</span>
+            <span>01 / THÔNG TIN CÁ NHÂN</span>
             <h3>Thông tin thành viên</h3>
             <p>
               Thông tin hiện tại của tài khoản LAN ANH SPORT.
@@ -94,7 +94,7 @@ export default function CustomerProfile({
       <section className="member-profile-section">
         <div className="member-profile-section-heading">
           <div>
-            <span>02 / ACCOUNT SECURITY</span>
+            <span>02 / BẢO MẬT TÀI KHOẢN</span>
             <h3>Bảo mật tài khoản</h3>
             <p>
               Cập nhật mật khẩu để bảo vệ tài khoản của bạn.

@@ -54,7 +54,7 @@ export default function Login({ onLogin }) {
 
   return (
     <AuthLayout
-      eyebrow="WELCOME BACK"
+      eyebrow="CHÀO MỪNG BẠN QUAY TRỞ LẠI"
       title="Đăng nhập"
       description="Đăng nhập để tiếp tục hành trình của bạn."
       footer={

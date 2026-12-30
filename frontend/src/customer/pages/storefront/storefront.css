@@ -409,6 +409,48 @@
   transform: translate(3px, -2px);
 }
 
+.store-register-button {
+  min-height: 42px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  padding: 0 15px;
+
+  border: 1px solid var(--qmd-lime-dark);
+  border-radius: var(--qmd-radius);
+
+  background: var(--qmd-lime);
+  color: var(--qmd-ink);
+
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+
+  transition:
+    background var(--qmd-transition),
+    color var(--qmd-transition),
+    border-color var(--qmd-transition),
+    transform var(--qmd-transition);
+}
+
+.store-register-button span {
+  font-size: 15px;
+  transition: transform var(--qmd-transition);
+}
+
+.store-register-button:hover {
+  border-color: var(--qmd-ink);
+  background: var(--qmd-ink);
+  color: var(--qmd-white);
+}
+
+.store-register-button:hover span {
+  transform: rotate(90deg);
+}
+
 /* =========================================================
    5. HERO
 ========================================================= */
@@ -2292,6 +2334,13 @@
     font-size: 9px;
   }
 
+  .store-register-button {
+    min-height: 38px;
+    gap: 5px;
+    padding: 0 9px;
+    font-size: 9px;
+  }
+
   /* Hero */
 
   .store-hero {
@@ -2763,6 +2812,12 @@
   }
 
   .store-login-button {
+    min-height: 36px;
+    padding: 0 7px;
+    font-size: 8px;
+  }
+
+  .store-register-button {
     min-height: 36px;
     padding: 0 7px;
     font-size: 8px;
@@ -3872,5 +3927,489 @@
     right: 22px;
     bottom: 23px;
     left: 22px;
+  }
+}
+
+/* =========================================================
+   PREMIUM CATALOG CONTROLS — HYBRID EDITORIAL
+========================================================= */
+.store-catalog-controls {
+  margin: 30px 0 34px;
+  padding: 22px;
+  border: 1px solid #e1e5df;
+  background: #fff;
+  box-shadow: 0 12px 34px rgba(17, 27, 36, 0.045);
+}
+.store-catalog-topline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 340px);
+  align-items: center;
+  gap: 22px;
+}
+.store-catalog-topline .store-category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.store-catalog-topline .store-category-filters button {
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid #e3e7e1;
+  border-radius: 2px;
+  background: #f7f8f5;
+  color: #5f6b70;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .25px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.store-catalog-topline .store-category-filters button:hover,
+.store-catalog-topline .store-category-filters button.active {
+  border-color: #14212b;
+  background: #14212b;
+  color: #d5f28b;
+}
+.store-catalog-topline .store-search {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid #dfe4dd;
+  background: #fbfcfa;
+}
+.store-filter-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 19px;
+  border-top: 1px solid #edf0eb;
+}
+.store-filter-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.store-filter-field > span {
+  color: #8b9694;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.25px;
+}
+.store-filter-field select {
+  width: 100%;
+  min-height: 43px;
+  padding: 0 34px 0 12px;
+  border: 1px solid #e0e5de;
+  border-radius: 2px;
+  outline: none;
+  background: #fff;
+  color: #26343b;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.store-filter-field select:focus {
+  border-color: #8aa94d;
+  box-shadow: 0 0 0 3px rgba(200, 241, 105, .18);
+}
+.store-filter-reset {
+  min-height: 43px;
+  padding: 0 13px;
+  border: 1px solid #dfe4dd;
+  background: transparent;
+  color: #65716f;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: .2s ease;
+}
+.store-filter-reset:hover {
+  border-color: #14212b;
+  background: #14212b;
+  color: #d5f28b;
+}
+.store-product-results-info {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e6eae4;
+}
+.store-product-results-info h3 {
+  margin: 9px 0 6px;
+}
+.store-product-results-info p {
+  color: #77827e;
+}
+.store-product-card {
+  border: 1px solid #e9ece7;
+  background: #fff;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.store-product-card:hover {
+  transform: translateY(-5px);
+  border-color: #d3dfbd;
+  box-shadow: 0 18px 38px rgba(17, 27, 36, .09);
+}
+.store-product-visual {
+  background: #f1f3ef;
+}
+.store-product-visual img {
+  transition: transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.store-product-card:hover .store-product-visual img {
+  transform: scale(1.045);
+}
+.store-product-name {
+  transition: color .2s ease;
+}
+.store-product-name:hover {
+  color: #708d35;
+}
+@media (max-width: 900px) {
+  .store-catalog-topline {
+    grid-template-columns: 1fr;
+  }
+  .store-filter-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .store-catalog-controls {
+    margin: 22px 0 26px;
+    padding: 14px;
+  }
+  .store-filter-row {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .store-filter-reset {
+    width: 100%;
+  }
+}
+
+
+/* =========================================================
+   FULL STOREFRONT — HYBRID SPORT EDITORIAL / PREMIUM MINIMAL
+========================================================= */
+.store-announcement {
+  background: #e53945;
+  color: #fff;
+}
+.store-header {
+  background: rgba(248, 248, 245, .96);
+  border-bottom-color: rgba(17, 21, 18, .12);
+}
+.store-logo-mark {
+  background: #151b18;
+  color: #fff;
+}
+.store-main-nav button::after {
+  background: #e53945;
+}
+.store-hero {
+  min-height: clamp(560px, 48vw, 690px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, .96fr);
+  gap: clamp(28px, 5vw, 76px);
+  padding: clamp(38px, 6.2vw, 96px) var(--qmd-page-padding);
+}
+.store-hero-visual {
+  min-height: clamp(390px, 39vw, 540px);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .22);
+}
+.store-hero h1 {
+  font-size: clamp(76px, 9vw, 132px);
+  letter-spacing: -.055em;
+}
+.store-hero h1 span {
+  color: #e53945;
+}
+.store-eyebrow > span {
+  background: #e53945;
+}
+.store-primary-button {
+  border-color: #e53945;
+  background: #e53945;
+  color: #fff;
+}
+.store-primary-button:hover {
+  border-color: #fff;
+  background: #fff;
+  color: #151b18;
+}
+.store-benefits {
+  box-shadow: 0 12px 32px rgba(17, 21, 18, .035);
+}
+.store-benefits article > span {
+  background: #fbe8e9;
+  color: #c32e3a;
+}
+.store-passion-section,
+.store-categories-section,
+.store-sports-section,
+.store-trust-section {
+  padding-top: var(--qmd-section-space);
+  padding-bottom: var(--qmd-section-space);
+}
+.store-passion-section {
+  background: #f0f1ed;
+}
+.store-passion-card,
+.store-category-card,
+.store-sport-card {
+  border-radius: 2px;
+}
+.store-passion-card {
+  box-shadow: 0 18px 42px rgba(17, 21, 18, .09);
+}
+.store-category-card {
+  min-height: 250px;
+}
+.store-category-card img,
+.store-passion-card img,
+.store-sport-card img {
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1), filter .35s ease;
+}
+.store-category-card:hover img,
+.store-sport-card:hover img {
+  transform: scale(1.055);
+}
+.store-products-section {
+  padding-top: var(--qmd-section-space);
+  padding-bottom: var(--qmd-section-space);
+  scroll-margin-top: 96px;
+}
+.store-featured-section {
+  background: #fff;
+}
+.store-all-products-section {
+  background: #f0f1ed;
+}
+.store-section-heading h2,
+.store-passion-heading h2,
+.store-brands-heading h2,
+.store-trust-section h2 {
+  color: #151b18;
+  letter-spacing: -.045em;
+}
+.store-section-heading > div > p,
+.store-passion-heading p {
+  max-width: 610px;
+}
+.store-product-grid {
+  gap: 18px;
+}
+.store-product-card {
+  border-radius: 2px;
+  overflow: hidden;
+}
+.store-product-visual {
+  background: #f0f1ed;
+}
+.store-product-info {
+  padding: 18px;
+}
+.store-product-price {
+  color: #bd2935;
+}
+.store-add-cart-button {
+  border-radius: 2px;
+}
+.store-brands-section {
+  background:
+    radial-gradient(circle at 88% 10%, rgba(229, 57, 69, .12), transparent 30%),
+    #151b18;
+}
+.store-brand-card {
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(229, 57, 69, .16), transparent 43%),
+    #202923;
+}
+.store-brand-card:hover {
+  border-color: #e53945;
+}
+.store-brand-card-action {
+  color: #ff9299;
+}
+.store-promo-banner {
+  background: #e53945;
+  color: #fff;
+}
+.store-promo-banner button {
+  border-color: #fff;
+  background: #fff;
+  color: #151b18;
+}
+.store-promo-banner button:hover {
+  border-color: #151b18;
+  background: #151b18;
+  color: #fff;
+}
+.store-trust-section {
+  background: #fff;
+}
+.store-trust-grid article {
+  border-top-color: #e53945;
+}
+.store-support-section {
+  background: #151b18;
+  color: #fff;
+}
+.store-support-section button {
+  border-color: #e53945;
+  background: #e53945;
+  color: #fff;
+}
+.store-footer {
+  background: #101512;
+}
+.store-footer .store-logo-mark {
+  background: #e53945;
+  color: #fff;
+}
+.store-footer-bottom {
+  border-top-color: rgba(255, 255, 255, .14);
+}
+.store-brand-dialog-header {
+  background: #151b18;
+}
+.store-brand-dialog-content h2 {
+  color: #151b18;
+}
+.store-brand-dialog-tagline,
+.store-brand-channel-link {
+  color: #bd2935;
+}
+.store-brand-close:hover {
+  background: #e53945;
+  color: #fff;
+}
+.store-product-card:focus-within,
+.store-category-card:focus-visible,
+.store-sport-card:focus-visible {
+  outline: 3px solid #e53945;
+  outline-offset: 3px;
+}
+@media (max-width: 1100px) {
+  .store-header {
+    gap: 16px;
+  }
+  .store-main-nav {
+    gap: 14px;
+  }
+  .store-main-nav button {
+    font-size: 10px;
+  }
+}
+@media (max-width: 900px) {
+  .store-hero {
+    grid-template-columns: 1fr;
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+  .store-hero-content {
+    max-width: 760px;
+  }
+  .store-hero-visual {
+    min-height: 430px;
+  }
+  .store-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .store-benefits article:nth-child(2) {
+    border-right: 0;
+  }
+  .store-benefits article:nth-child(n + 3) {
+    border-top: 1px solid #eceee8;
+  }
+}
+@media (max-width: 700px) {
+  .store-header {
+    position: relative;
+    grid-template-columns: 1fr auto;
+    min-height: 70px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .store-main-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: 22px;
+    width: calc(100vw - 36px);
+    height: auto;
+    overflow-x: auto;
+    padding: 0 0 8px;
+    scrollbar-width: thin;
+  }
+  .store-main-nav button {
+    height: 38px;
+    flex: 0 0 auto;
+  }
+  .store-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .store-cart-button > span:not(.store-cart-count),
+  .store-account-button > span:not(.store-account-avatar) {
+    display: none;
+  }
+  .store-logo-text {
+    font-size: 19px;
+  }
+  .store-hero {
+    min-height: 0;
+    gap: 30px;
+    padding: 48px 20px;
+  }
+  .store-hero h1 {
+    font-size: clamp(70px, 18vw, 104px);
+  }
+  .store-hero-visual {
+    min-height: 360px;
+  }
+  .store-hero-stats {
+    gap: 20px;
+  }
+  .store-hero-stats strong {
+    font-size: 24px;
+  }
+  .store-benefits {
+    padding: 0 12px;
+  }
+  .store-benefits article {
+    gap: 10px;
+    padding: 17px 10px;
+  }
+}
+@media (max-width: 560px) {
+  .store-announcement {
+    font-size: 8px;
+    letter-spacing: .07em;
+  }
+  .store-hero-visual {
+    min-height: 310px;
+  }
+  .store-hero-label {
+    left: 14px;
+    bottom: 14px;
+    padding: 13px 14px;
+  }
+  .store-hero-floating-tag {
+    top: 13px;
+    right: 13px;
+    font-size: 8px;
+  }
+  .store-benefits article > span {
+    width: 32px;
+    height: 32px;
+  }
+  .store-benefits article strong {
+    font-size: 11px;
+  }
+  .store-benefits article small {
+    font-size: 9px;
   }
 }

@@ -251,6 +251,7 @@ export default function OrderManagementPage({
   // =========================
 
   const loadOrders = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError("");
 
@@ -301,7 +302,13 @@ export default function OrderManagementPage({
   ]);
 
   useEffect(() => {
-    loadOrders();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) loadOrders();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadOrders]);
 
   // =========================
@@ -585,7 +592,7 @@ export default function OrderManagementPage({
     <section className="catalog-page order-page">
       <div className="catalog-page-heading">
         <div>
-          <span className="admin-eyebrow">ORDER MANAGEMENT</span>
+          <span className="admin-eyebrow">QUẢN LÝ ĐƠN HÀNG</span>
           <h2>Quản lý đơn hàng</h2>
           <p>Theo dõi và xử lý các đơn hàng của cửa hàng.</p>
         </div>
@@ -850,7 +857,7 @@ export default function OrderManagementPage({
           >
             <div className="order-modal-header">
               <div>
-                <span className="admin-eyebrow">ORDER DETAILS</span>
+                <span className="admin-eyebrow">CHI TIẾT ĐƠN HÀNG</span>
                 <h2 id="order-detail-title">
                   {selectedOrder?.orderNumber || "Chi tiết đơn hàng"}
                 </h2>

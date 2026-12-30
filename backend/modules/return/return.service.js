@@ -3,6 +3,31 @@ const crypto = require("crypto");
 const prisma = require("../../core/database/prisma");
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
+const RETURN_TX = {
+    isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
+    maxWait: 10000,
+    timeout: 20000,
+};
+
+const RETURN_CHECK_INCLUDE = {
+    items: { select: { id: true, status: true } },
+};
+
+const RETURN_EXCHANGE_INCLUDE = {
+    items: { include: { orderItem: true } },
+    order: {
+        select: {
+            orderNumber: true,
+            shippingRecipientName: true,
+            shippingPhone: true,
+            shippingProvinceCity: true,
+            shippingDistrict: true,
+            shippingStreet: true,
+            shippingAddressNote: true,
+        },
+    },
+};
+
 const RETURN_INCLUDE = {
     order: {
         select: {
@@ -178,10 +203,10 @@ function getReturnPagination(query = {}) {
     };
 }
 
-async function getReturnOrThrow(tx, returnRequestId) {
+async function getReturnOrThrow(tx, returnRequestId, include = RETURN_INCLUDE) {
     const request = await tx.returnRequest.findUnique({
         where: { id: returnRequestId },
-        include: RETURN_INCLUDE,
+        include,
     });
 
     if (!request) {
@@ -705,10 +730,7 @@ async function createReturnRequest(userId, input) {
                     requests: createdRequests,
                 };
             },
-            {
-                isolationLevel:
-                    Prisma.TransactionIsolationLevel.Serializable,
-            }
+            RETURN_TX
         );
     } catch (error) {
         handleReturnError(error);
@@ -934,7 +956,7 @@ async function approveReturnRequest(returnRequestId, adminId, adminNote = null) 
 
     try {
         return await prisma.$transaction(async (tx) => {
-            const request = await getReturnOrThrow(tx, returnRequestId);
+            const request = await getReturnOrThrow(tx, returnRequestId, RETURN_CHECK_INCLUDE);
 
             if (request.status !== "REQUESTED") {
                 throwError("RETURN_REQUEST_CANNOT_BE_APPROVED", 409);
@@ -964,11 +986,7 @@ async function approveReturnRequest(returnRequestId, adminId, adminNote = null) 
             }
 
             return getReturnOrThrow(tx, request.id);
-        }, {
-            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-            maxWait: 10000,
-            timeout: 20000,
-        });
+        }, RETURN_TX);
     } catch (error) {
         handleReturnError(error);
     }
@@ -992,7 +1010,7 @@ async function rejectReturnRequest(returnRequestId, adminId, rejectionReason) {
 
     try {
         return await prisma.$transaction(async (tx) => {
-            const request = await getReturnOrThrow(tx, returnRequestId);
+            const request = await getReturnOrThrow(tx, returnRequestId, RETURN_CHECK_INCLUDE);
 
             if (!["REQUESTED", "APPROVED", "INSPECTING"].includes(request.status)) {
                 throwError("RETURN_REQUEST_CANNOT_BE_REJECTED", 409);
@@ -1037,9 +1055,7 @@ async function rejectReturnRequest(returnRequestId, adminId, rejectionReason) {
             }
 
             return getReturnOrThrow(tx, request.id);
-        }, {
-            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-        });
+        }, RETURN_TX);
     } catch (error) {
         handleReturnError(error);
     }
@@ -1051,7 +1067,7 @@ async function receiveReturnedItem(returnRequestId, adminId) {
 
     try {
         return await prisma.$transaction(async (tx) => {
-            const request = await getReturnOrThrow(tx, returnRequestId);
+            const request = await getReturnOrThrow(tx, returnRequestId, RETURN_CHECK_INCLUDE);
 
             if (request.status !== "APPROVED") {
                 throwError("RETURN_REQUEST_NOT_APPROVED", 409);
@@ -1082,9 +1098,7 @@ async function receiveReturnedItem(returnRequestId, adminId) {
             }
 
             return getReturnOrThrow(tx, request.id);
-        }, {
-            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-        });
+        }, RETURN_TX);
     } catch (error) {
         handleReturnError(error);
     }
@@ -1100,7 +1114,7 @@ async function acceptReturnedItem(
 
     try {
         return await prisma.$transaction(async (tx) => {
-            const request = await getReturnOrThrow(tx, returnRequestId);
+            const request = await getReturnOrThrow(tx, returnRequestId, RETURN_EXCHANGE_INCLUDE);
 
             if (request.status !== "INSPECTING") {
                 throwError("RETURN_REQUEST_NOT_INSPECTING", 409);
@@ -1230,36 +1244,16 @@ async function acceptReturnedItem(
                 return getReturnOrThrow(tx, request.id);
             }
 
-            const originalOrderAddress = await tx.order.findUnique({
-                where: {
-                    id: request.orderId,
-                },
-                select: {
-                    shippingRecipientName: true,
-                    shippingPhone: true,
-                    shippingProvinceCity: true,
-                    shippingDistrict: true,
-                    shippingStreet: true,
-                    shippingAddressNote: true,
-                },
-            });
-
-            if (!originalOrderAddress) {
-                throwError("ORDER_NOT_FOUND", 404);
-            }
+            if (!request.order) throwError("ORDER_NOT_FOUND", 404);
 
             const requestForReplacement = {
                 ...request,
                 status: "WAITING_FOR_STOCK",
                 adminNote:
                     "Hàng hoàn đạt yêu cầu kiểm tra, chờ tạo đơn thay thế",
-                order: {
-                    ...request.order,
-                    ...originalOrderAddress,
-                },
             };
 
-            const replacementOrder = await createReplacementOrder(
+            await createReplacementOrder(
                 tx,
                 requestForReplacement,
                 {
@@ -1270,14 +1264,8 @@ async function acceptReturnedItem(
             );
 
             // null nghĩa là chưa đủ hàng, yêu cầu tiếp tục WAITING_FOR_STOCK.
-            if (!replacementOrder) {
-                return getReturnOrThrow(tx, request.id);
-            }
-
             return getReturnOrThrow(tx, request.id);
-        }, {
-            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-        });
+        }, RETURN_TX);
     } catch (error) {
         handleReturnError(error);
     }
@@ -1293,7 +1281,7 @@ async function retryExchangeWhenStockAvailable(
 
     try {
         return await prisma.$transaction(async (tx) => {
-            const request = await getReturnOrThrow(tx, returnRequestId);
+            const request = await getReturnOrThrow(tx, returnRequestId, RETURN_EXCHANGE_INCLUDE);
 
             if (
                 request.resolution !== "EXCHANGE" ||
@@ -1310,33 +1298,11 @@ async function retryExchangeWhenStockAvailable(
                 throwError("RETURN_ITEM_NOT_WAITING_FOR_STOCK", 409);
             }
 
-            const originalOrderAddress = await tx.order.findUnique({
-                where: { id: request.orderId },
-                select: {
-                    shippingRecipientName: true,
-                    shippingPhone: true,
-                    shippingProvinceCity: true,
-                    shippingDistrict: true,
-                    shippingStreet: true,
-                    shippingAddressNote: true,
-                },
-            });
-
-            if (!originalOrderAddress) {
-                throwError("ORDER_NOT_FOUND", 404);
-            }
-
-            const requestForReplacement = {
-                ...request,
-                order: {
-                    ...request.order,
-                    ...originalOrderAddress,
-                },
-            };
+            if (!request.order) throwError("ORDER_NOT_FOUND", 404);
 
             const replacementOrder = await createReplacementOrder(
                 tx,
-                requestForReplacement,
+                request,
                 request.items[0],
                 adminId
             );
@@ -1366,9 +1332,7 @@ async function retryExchangeWhenStockAvailable(
             }
 
             return getReturnOrThrow(tx, request.id);
-        }, {
-            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-        });
+        }, RETURN_TX);
     } catch (error) {
         handleReturnError(error);
     }
@@ -1380,7 +1344,7 @@ async function confirmManualRefund(returnRequestId, adminId, input) {
 
     try {
         return await prisma.$transaction(async (tx) => {
-            const request = await getReturnOrThrow(tx, returnRequestId);
+            const request = await getReturnOrThrow(tx, returnRequestId, RETURN_CHECK_INCLUDE);
 
             if (
                 request.resolution !== "REFUND" ||
@@ -1563,9 +1527,7 @@ async function confirmManualRefund(returnRequestId, adminId, input) {
             }
 
             return getReturnOrThrow(tx, request.id);
-        }, {
-            isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-        });
+        }, RETURN_TX);
     } catch (error) {
         handleReturnError(error);
     }

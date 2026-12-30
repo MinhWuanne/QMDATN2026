@@ -13,7 +13,7 @@ const navigation = [
   {
     label: "TỔNG QUAN",
     items: [
-      { title: "Dashboard", path: "/admin", icon: "▦" },
+      { title: "Tổng quan", path: "/admin", icon: "▦" },
     ],
   },
   {
@@ -86,6 +86,7 @@ export default function AdminDashboard({
     if (currentPath !== "/admin") return;
     let cancelled = false;
     async function loadOverview() {
+      await Promise.resolve();
       setOverviewLoading(true);
       setOverviewError("");
       async function request(token) {
@@ -108,7 +109,7 @@ export default function AdminDashboard({
           if (error.status !== 401) throw error;
           const refreshed = await refreshAdminSession();
           const token = refreshed && refreshed.tokens && refreshed.tokens.accessToken;
-          if (!token || !refreshed.user || refreshed.user.role !== "ADMIN") throw new Error("Phiên quản trị đã hết hạn.");
+          if (!token || !refreshed.user || refreshed.user.role !== "ADMIN") throw new Error("Phiên quản trị đã hết hạn.", { cause: error });
           onSessionUpdate && onSessionUpdate({ user: refreshed.user, accessToken: token });
           data = await request(token);
         }
@@ -160,7 +161,7 @@ export default function AdminDashboard({
           <span className="admin-brand-mark">LA</span>
           <span>
             <strong>Lan Anh Sports</strong>
-            <small>SPORT RETAIL ADMIN</small>
+            <small>QUẢN TRỊ CỬA HÀNG THỂ THAO</small>
           </span>
         </a>
 
@@ -196,7 +197,7 @@ export default function AdminDashboard({
             </div>
             <div className="admin-profile-info">
               <strong>{user?.fullName || "Quản trị viên"}</strong>
-              <small>Administrator</small>
+              <small>Quản trị viên</small>
             </div>
           </div>
 
@@ -246,7 +247,7 @@ export default function AdminDashboard({
           {currentPath === "/admin" ? (
             <section className="admin-dashboard-overview">
               <div className="admin-dashboard-heading">
-                <div><span className="admin-eyebrow">LAN ANH SPORTS / BUSINESS INTELLIGENCE</span><h2>Xin chào, {user?.fullName || "Quản trị viên"}.</h2><p>Tổng quan kinh doanh từ dữ liệu hệ thống.</p></div>
+                <div><span className="admin-eyebrow">LAN ANH SPORTS / TỔNG QUAN KINH DOANH</span><h2>Xin chào, {user?.fullName || "Quản trị viên"}.</h2><p>Tổng quan kinh doanh từ dữ liệu hệ thống.</p></div>
               <button className="admin-dashboard-refresh" type="button" onClick={() => setOverviewReload(value => value + 1)}>Cập nhật</button>
               </div>
               {overviewError && <div className="admin-alert admin-alert-error" role="alert">{overviewError}</div>}
@@ -255,17 +256,17 @@ export default function AdminDashboard({
                 <div className="admin-dashboard-kpis">
                   <article><span>DOANH THU ĐÃ GIAO</span><strong>{new Intl.NumberFormat("vi-VN").format(overview.revenue || 0)} ₫</strong><small>Đơn đã giao / hoàn tất</small></article>
                   <article><span>TỔNG ĐƠN HÀNG</span><strong>{overview.ordersCount || 0}</strong><small>Đơn hàng toàn hệ thống</small></article>
-                  <article><span>KHÁCH HÀNG ACTIVE</span><strong>{overview.customersCount || 0}</strong><small>Tài khoản đang hoạt động</small></article>
-                  <article><span>SẢN PHẨM ACTIVE</span><strong>{overview.productsCount || 0}</strong><small>Sản phẩm kinh doanh</small></article>
+                  <article><span>KHÁCH HÀNG ĐANG HOẠT ĐỘNG</span><strong>{overview.customersCount || 0}</strong><small>Tài khoản đang hoạt động</small></article>
+                  <article><span>SẢN PHẨM ĐANG KINH DOANH</span><strong>{overview.productsCount || 0}</strong><small>Sản phẩm kinh doanh</small></article>
                   <article className={(overview.lowStockCount || 0) ? "is-warning" : ""}><span>CẢNH BÁO TỒN KHO</span><strong>{overview.lowStockCount || 0}</strong><small>SKU có tồn ≤ 5</small></article>
                 </div>
                 <div className="admin-dashboard-charts">
-                  <section className="admin-dashboard-chart-card"><header><div><span>REVENUE PERFORMANCE</span><h3>Doanh thu 6 tháng</h3></div><small>VND</small></header>
+                  <section className="admin-dashboard-chart-card"><header><div><span>HIỆU QUẢ DOANH THU</span><h3>Doanh thu 6 tháng</h3></div><small>VND</small></header>
                     <div className="admin-revenue-chart" role="img" aria-label="Biểu đồ doanh thu theo tháng">
                       {(overview.monthlyRevenue || []).map((item) => { const max = Math.max(1, ...(overview.monthlyRevenue || []).map(x => x.revenue || 0)); const height = Math.max(3, Math.round((item.revenue || 0) / max * 100)); return <div className="admin-revenue-column" key={item.label}><strong>{new Intl.NumberFormat("vi-VN", { notation: "compact" }).format(item.revenue || 0)}</strong><div className="admin-revenue-bar-track"><span style={{ height: height + "%" }} /></div><small>{item.label}</small></div>; })}
                     </div>
                   </section>
-                  <section className="admin-dashboard-chart-card"><header><div><span>ORDER DISTRIBUTION</span><h3>Trạng thái đơn hàng</h3></div><small>ĐƠN</small></header>
+                  <section className="admin-dashboard-chart-card"><header><div><span>PHÂN BỐ ĐƠN HÀNG</span><h3>Trạng thái đơn hàng</h3></div><small>ĐƠN</small></header>
                     <div className="admin-order-status-chart">
                       {(overview.orderStatuses || []).map(item => { const max = Math.max(1, ...(overview.orderStatuses || []).map(x => x.count || 0)); return <div className="admin-status-chart-row" key={item.status}><div><span>{item.status.replaceAll("_", " ")}</span><strong>{item.count}</strong></div><div className="admin-status-chart-track"><span style={{ width: Math.round((item.count || 0) / max * 100) + "%" }} /></div></div>; })}
                     </div>
@@ -330,7 +331,7 @@ export default function AdminDashboard({
             />
           ) : (
             <section className="admin-coming-soon">
-              <span>COMING SOON</span>
+              <span>SẮP RA MẮT</span>
               <h2>{currentItem?.title || "Trang quản lý"}</h2>
               <p>Giao diện quản lý đang được triển khai.</p>
             </section>
@@ -339,7 +340,7 @@ export default function AdminDashboard({
 
         <footer className="admin-footer">
           <span>© 2026 Lan Anh Sports</span>
-          <span>SPORT RETAIL MANAGEMENT SYSTEM</span>
+          <span>HỆ THỐNG QUẢN LÝ CỬA HÀNG THỂ THAO</span>
         </footer>
       </section>
     </main>

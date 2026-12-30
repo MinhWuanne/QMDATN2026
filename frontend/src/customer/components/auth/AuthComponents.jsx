@@ -6,7 +6,7 @@ export function Brand() {
       <span className="auth-brand-mark">LA</span>
       <span className="auth-brand-name">
         LAN ANH SPORTS
-        <small>SPORTS RETAIL</small>
+        <small>CỬA HÀNG THỂ THAO</small>
       </span>
     </a>
   );
@@ -26,7 +26,7 @@ export function AuthLayout({ eyebrow, title, description, children, footer }) {
           {children}
           {footer && <div className="auth-footer">{footer}</div>}
         </section>
-        <p className="auth-bottom">YOUR GAME. YOUR PASSION.</p>
+        <p className="auth-bottom">ĐAM MÊ CỦA BẠN. CUỘC CHƠI CỦA BẠN.</p>
       </div>
     </main>
   );

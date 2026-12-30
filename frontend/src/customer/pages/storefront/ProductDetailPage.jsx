@@ -120,6 +120,8 @@ export default function ProductDetailPage({
     let cancelled = false;
 
     async function loadProduct() {
+      await Promise.resolve();
+      if (cancelled) return;
       setLoading(true);
       setError("");
       setProduct(null);
@@ -173,8 +175,11 @@ export default function ProductDetailPage({
     if (productId) {
       loadProduct();
     } else {
-      setError("Không xác định được sản phẩm.");
-      setLoading(false);
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setError("Không xác định được sản phẩm.");
+        setLoading(false);
+      });
     }
 
     return () => {
@@ -200,14 +205,24 @@ export default function ProductDetailPage({
   );
 
   useEffect(() => {
-    if (!images.length) {
-      setSelectedImage("");
-      return;
-    }
+    let active = true;
 
-    if (!images.some((image) => image.imageUrl === selectedImage)) {
-      setSelectedImage(images[0].imageUrl);
-    }
+    queueMicrotask(() => {
+      if (!active) return;
+
+      if (!images.length) {
+        setSelectedImage("");
+        return;
+      }
+
+      if (!images.some((image) => image.imageUrl === selectedImage)) {
+        setSelectedImage(images[0].imageUrl);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
   }, [images, selectedImage]);
 
   function handleSelectVariant(variant) {
@@ -618,7 +633,7 @@ export default function ProductDetailPage({
         <div className="product-detail-support-icon">🏸</div>
 
         <div className="product-detail-support-content">
-          <span>LAN ANH SPORT SUPPORT</span>
+          <span>HỖ TRỢ LAN ANH SPORT</span>
           <h3>Bạn cần tư vấn lựa chọn sản phẩm?</h3>
           <p>
             Liên hệ với chúng tôi để được hỗ trợ tìm hiểu sản phẩm
