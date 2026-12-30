@@ -203,8 +203,8 @@ export default function ProductsCatalogPage({ user, locationSearch = "", onNavig
           </label>
 
           <label className="catalog-field">
-            <span>Kích cỡ / mã biến thể</span>
-            <input value={draft.variant} onChange={(event) => setDraft({ ...draft, variant: event.target.value })} placeholder="Ví dụ: M, L, SKU..." />
+            <span>Kích cỡ / mã sản phẩm</span>
+            <input value={draft.variant} onChange={(event) => setDraft({ ...draft, variant: event.target.value })} placeholder="Ví dụ: M, L, mã sản phẩm..." />
           </label>
 
           <div className="catalog-filter-group">

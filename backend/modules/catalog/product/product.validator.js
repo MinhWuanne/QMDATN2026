@@ -74,7 +74,7 @@ const variantSchema = z.object({
     sku: z.string()
         .trim()
         .toUpperCase()
-        .min(1, "Vui lòng nhập SKU")
+        .min(1, "Vui lòng nhập mã sản phẩm")
         .max(80),
 
     attributes: z.object({

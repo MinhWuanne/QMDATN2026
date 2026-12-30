@@ -566,7 +566,7 @@ export default function ProductManagementPage({
       !newVariant.sku.trim() ||
       !newVariant.color.trim()
     ) {
-      setError("Vui lòng nhập đầy đủ tên biến thể, SKU và màu sắc.");
+      setError("Vui lòng nhập đầy đủ tên biến thể, mã sản phẩm và màu sắc.");
       return;
     }
 
@@ -1196,7 +1196,7 @@ export default function ProductManagementPage({
                       </label>
 
                       <label className="catalog-form-field">
-                        <span>SKU *</span>
+                        <span>Mã sản phẩm *</span>
                         <input
                           value={variant.sku}
                           onChange={(event) =>
@@ -1295,7 +1295,7 @@ export default function ProductManagementPage({
                         </label>
 
                         <label className="catalog-form-field">
-                          <span>SKU</span>
+                          <span>Mã sản phẩm</span>
                           <input
                             value={values.sku || ""}
                             disabled={!variant.isActive}
@@ -1425,7 +1425,7 @@ export default function ProductManagementPage({
                     </label>
 
                     <label className="catalog-form-field">
-                      <span>SKU *</span>
+                      <span>Mã sản phẩm *</span>
                       <input
                         value={newVariant.sku}
                         onChange={(event) =>

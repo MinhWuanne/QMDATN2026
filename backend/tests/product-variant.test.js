@@ -71,3 +71,26 @@ test("Editing variant can remove size while retaining color and updating weight"
     await service.updateProductVariant(productId, variantId, input);
     assert.deepEqual(updatedData, input);
 });
+
+test("Product code validation is Vietnamese without changing the sku field", () => {
+    const result = variantSchema.safeParse({ ...variant, sku: " " });
+    assert.equal(result.success, false);
+    const issue = result.error.issues.find((item) => item.path[0] === "sku");
+    assert.equal(issue.message, "Vui lòng nhập mã sản phẩm");
+    assert.equal(variantSchema.parse({ ...variant, sku: " white-40 " }).sku, "WHITE-40");
+});
+
+test("Duplicate product codes are rejected with a Vietnamese message", async () => {
+    await assert.rejects(
+        service.createProduct({
+            name: "Giày thể thao", categoryId, price: 500000, variants: [variant, variant],
+        }),
+        (error) => {
+            assert.equal(error.message, "VALIDATION_ERROR");
+            assert.deepEqual(error.details, [
+                { field: "variants", message: "Mã sản phẩm của các biến thể không được trùng nhau" },
+            ]);
+            return true;
+        }
+    );
+});

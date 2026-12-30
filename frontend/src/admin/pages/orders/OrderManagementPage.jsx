@@ -1007,7 +1007,7 @@ export default function OrderManagementPage({
                             <strong>{item.productName}</strong>
                             <small>
                               {item.variantName || "—"}
-                              {item.sku ? ` · SKU: ${item.sku}` : ""}
+                              {item.sku ? ` · Mã sản phẩm: ${item.sku}` : ""}
                             </small>
                             <small>
                               {formatCurrency(item.unitPrice)}

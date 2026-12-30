@@ -8,7 +8,7 @@ function getErrorMessage(data) {
     PRODUCT_NOT_FOUND: "Không tìm thấy sản phẩm.",
     PRODUCT_VARIANT_NOT_FOUND: "Không tìm thấy biến thể sản phẩm.",
     PRODUCT_SLUG_EXISTS: "Slug sản phẩm đã tồn tại.",
-    PRODUCT_SKU_EXISTS: "SKU đã tồn tại.",
+    PRODUCT_SKU_EXISTS: "Mã sản phẩm đã tồn tại.",
     PRODUCT_CONFLICT: "Sản phẩm bị trùng dữ liệu.",
     PRODUCT_ARCHIVED: "Sản phẩm đã được lưu trữ.",
     PRODUCT_ALREADY_ARCHIVED: "Sản phẩm đã được lưu trữ trước đó.",

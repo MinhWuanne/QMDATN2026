@@ -306,7 +306,7 @@ async function createProduct(input) {
     if (new Set(skus).size !== skus.length) {
         throwValidationError(
             "variants",
-            "SKU của các biến thể không được trùng nhau"
+            "Mã sản phẩm của các biến thể không được trùng nhau"
         );
     }
 

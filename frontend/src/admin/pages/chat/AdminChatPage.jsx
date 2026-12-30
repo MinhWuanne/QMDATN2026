@@ -1832,7 +1832,7 @@ export default function AdminChatPage({
                                         </div>
 
                                         <div>
-                                          <span>SKU</span>
+                                          <span>Mã sản phẩm</span>
                                           <strong>{orderItem.sku || "—"}</strong>
                                         </div>
 
@@ -1872,7 +1872,7 @@ export default function AdminChatPage({
                                             {exchangeVariant?.name || "—"}
                                           </strong>
                                           <span>
-                                            SKU: {exchangeVariant?.sku || "—"}
+                                            Mã sản phẩm: {exchangeVariant?.sku || "—"}
                                           </span>
                                           <span>
                                             Số lượng đổi:{" "}
